@@ -7,6 +7,11 @@ import pandas as pd
 from catboost import CatBoostRegressor
 from lightgbm import LGBMRegressor
 from sklearn.base import BaseEstimator, RegressorMixin, clone
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import Ridge
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sktime.forecasting.base import BaseForecaster, ForecastingHorizon
 from sktime.forecasting.compose import (
     ForecastingPipeline,
@@ -19,6 +24,7 @@ from xgboost import XGBRegressor
 from src.features import (
     VALID_ROW_COL,
     PanelLagWindowTransformer,
+    PanelLog1pScaledTransformer,
     PanelLog1pTransformer,
     compute_promo_lift_stats,
 )
@@ -73,8 +79,11 @@ class DropWarmupRegressor(BaseEstimator, RegressorMixin):
         preds = np.asarray(self.estimator_.predict(X_in), dtype=np.float64)
         preds = np.clip(preds, 0.0, None)
         if isinstance(X, pd.DataFrame):
+            if "series_all_max" in X.columns:
+                preds = np.where(X["series_all_max"].to_numpy() <= 1e-8, 0.0, preds)
             if "series_hist_max" in X.columns:
-                preds = np.where(X["series_hist_max"].to_numpy() <= 1e-8, 0.0, preds)
+                no_promo = (X["has_promo"].to_numpy() <= 0) if "has_promo" in X.columns else True
+                preds = np.where((X["series_hist_max"].to_numpy() <= 1e-8) & no_promo, 0.0, preds)
             if "is_dec25" in X.columns:
                 preds = np.where(X["is_dec25"].to_numpy() == 1, 0.0, preds)
         return preds
@@ -285,6 +294,8 @@ class PanelRecursiveGlobalForecaster(BaseForecaster):
             feats["rec_yoy_roll_7"] = yoy_cur7
             feats["rec_yoy_seasonal_delta"] = yoy_delta
             feats["rec_yoy_projected"] = (r14_mean + yoy_delta).astype(np.float32)
+        if self._has_lag728_ and buf.shape[1] >= 728:
+            feats["rec_lag_728"] = buf[:, -728].astype(np.float32)
 
         lag1 = buf[:, -1]
         s_sum = np.bincount(self._store_inv_, weights=lag1, minlength=self._n_stores_)
@@ -311,7 +322,8 @@ class PanelRecursiveGlobalForecaster(BaseForecaster):
         n_dates = len(dates)
         self._pairs_ = pairs
         self._has_yoy_ = bool(self.use_yearly_lag and n_dates > 385)
-        buf_len = 385 if self._has_yoy_ else base_lag
+        self._has_lag728_ = bool(self.use_yearly_lag and n_dates > 1100)
+        buf_len = 735 if self._has_lag728_ else (385 if self._has_yoy_ else base_lag)
 
         stores_arr = pairs.get_level_values(0).to_numpy()
         fams_arr = pairs.get_level_values(1).to_numpy()
@@ -323,6 +335,24 @@ class PanelRecursiveGlobalForecaster(BaseForecaster):
         self._family_inv_ = family_inv
         self._family_counts_ = family_counts.astype(np.float32)
         self._n_families_ = len(family_counts)
+
+        # Trích xuất chỉ số thành phố & cụm cửa hàng của từng chuỗi (rất quan trọng khi tách By-Family!)
+        if "city_code" in X_sorted.columns:
+            city_per_series = X_sorted["city_code"].to_numpy().reshape(n_series, n_dates)[:, 0]
+            _, c_inv, c_cnt = np.unique(city_per_series, return_inverse=True, return_counts=True)
+            self._city_inv_ = c_inv
+            self._city_counts_ = c_cnt.astype(np.float32)
+            self._n_cities_ = len(c_cnt)
+        else:
+            self._city_inv_ = None
+        if "cluster_code" in X_sorted.columns:
+            clus_per_series = X_sorted["cluster_code"].to_numpy().reshape(n_series, n_dates)[:, 0]
+            _, k_inv, k_cnt = np.unique(clus_per_series, return_inverse=True, return_counts=True)
+            self._clus_inv_ = k_inv
+            self._clus_counts_ = k_cnt.astype(np.float32)
+            self._n_clus_ = len(k_cnt)
+        else:
+            self._clus_inv_ = None
 
         Y_mat = y_sorted[self._target_col_].to_numpy(dtype=np.float32).reshape(n_series, n_dates)
         if VALID_ROW_COL in X_sorted.columns:
@@ -344,13 +374,14 @@ class PanelRecursiveGlobalForecaster(BaseForecaster):
         if np.any(has_valid):
             s_mean[has_valid] = np.nanmean(Y_masked[has_valid], axis=1).astype(np.float32)
             s_std[has_valid] = np.nanstd(Y_masked[has_valid], axis=1).astype(np.float32)
-            s_max[has_valid] = np.nanmax(Y_masked[has_valid], axis=1).astype(np.float32)
+            s_max = Y_mat[:, -min(n_dates, 400) :].max(axis=1).astype(np.float32)
             zero_hits = ((Y_mat <= 1e-6) & V_mat).sum(axis=1)
             s_zrate[has_valid] = (zero_hits[has_valid] / valid_counts[has_valid]).astype(np.float32)
 
         self._series_mean_ = s_mean
         self._series_std_ = s_std
         self._series_max_ = s_max
+        self._series_all_max_ = Y_mat.max(axis=1).astype(np.float32)
         self._series_zero_rate_ = s_zrate
         self._last_buffer_ = Y_mat[:, -buf_len:].copy()
 
@@ -461,6 +492,13 @@ class PanelRecursiveGlobalForecaster(BaseForecaster):
             lag_cols["rec_yoy_seasonal_delta"] = yoy_delta_mat.reshape(-1)
             lag_cols["rec_yoy_projected"] = (r14_mean + yoy_delta_mat).reshape(-1).astype(np.float32)
 
+        if self._has_lag728_:
+            lag728_mat = np.full((n_series, n_valid), np.nan, dtype=np.float32)
+            ok728 = valid_t >= 728
+            if np.any(ok728):
+                lag728_mat[:, ok728] = Y_mat[:, valid_t[ok728] - 728]
+            lag_cols["rec_lag_728"] = lag728_mat.reshape(-1)
+
         lag1_mat = Y_mat[:, valid_t - 1]
         store_lag1 = np.zeros_like(lag1_mat, dtype=np.float32)
         fam_lag1 = np.zeros_like(lag1_mat, dtype=np.float32)
@@ -547,7 +585,9 @@ class PanelRecursiveGlobalForecaster(BaseForecaster):
             X_step = pd.concat([X_step_raw, pd.DataFrame(step_feats)], axis=1)[self._feature_names_]
             y_hat = np.asarray(self.estimator_.predict(X_step), dtype=np.float32)
             y_hat = np.clip(y_hat, 0.0, None)
-            y_hat = np.where(self._series_max_ <= 1e-8, 0.0, y_hat)
+            y_hat = np.where(self._series_all_max_ <= 1e-8, 0.0, y_hat)
+            no_promo_step = (X_step_raw["has_promo"].to_numpy() <= 0) if "has_promo" in X_step_raw.columns else True
+            y_hat = np.where((self._series_max_ <= 1e-8) & no_promo_step, 0.0, y_hat)
             if "is_dec25" in X_step_raw.columns:
                 y_hat = np.where(X_step_raw["is_dec25"].to_numpy() == 1, 0.0, y_hat)
 
@@ -565,6 +605,78 @@ class PanelRecursiveGlobalForecaster(BaseForecaster):
             columns=[self._index_names_[0], self._index_names_[1], self._index_names_[2], self._target_col_],
         ).set_index(self._index_names_)
         return out_df
+
+
+class PanelByFamilyForecaster(BaseForecaster):
+    """Forecaster phân rã theo từng nhóm sản phẩm (`family`) chuẩn `sktime` (`BaseForecaster`).
+
+    Huấn luyện 33 mô hình chuyên biệt (mỗi `family` 1 mô hình trên toàn bộ 54 cửa hàng),
+    giúp từng ngành hàng học riêng quy luật thứ trong tuần, độ nhạy khuyến mãi và chu kỳ mùa vụ
+    mà không bị nhiễu chéo bởi các ngành hàng khác.
+    """
+
+    _tags = {
+        "scitype:y": "univariate",
+        "y_inner_mtype": ["pd_multiindex_hier"],
+        "X_inner_mtype": ["pd_multiindex_hier"],
+        "ignores-exogenous-X": False,
+        "capability:exogenous": True,
+        "requires-fh-in-fit": False,
+        "capability:missing_values": True,
+    }
+
+    def __init__(self, base_forecaster: BaseForecaster | None = None):
+        self.base_forecaster = base_forecaster
+        super().__init__()
+
+    def _fit(self, y, X=None, fh=None):
+        self._target_col_ = y.columns[0]
+        self._index_names_ = list(y.index.names)
+        self._families_ = list(y.index.get_level_values(1).unique())
+        self._family_models_: dict[object, BaseForecaster | None] = {}
+
+        template = (
+            self.base_forecaster
+            if self.base_forecaster is not None
+            else PanelRecursiveGlobalForecaster(
+                estimator=LGBMRegressor(n_estimators=550, learning_rate=0.035, num_leaves=31, verbose=-1, n_jobs=-1)
+            )
+        )
+
+        fam_level_y = y.index.get_level_values(1)
+        fam_level_x = X.index.get_level_values(1) if X is not None else None
+
+        for fam in self._families_:
+            yf = y.loc[fam_level_y == fam]
+            if float(yf[self._target_col_].max()) <= 1e-8:
+                self._family_models_[fam] = None
+            else:
+                Xf = X.loc[fam_level_x == fam] if X is not None else None
+                fc = template.clone()
+                fc.fit(y=yf, X=Xf, fh=fh)
+                self._family_models_[fam] = fc
+        return self
+
+    def _predict(self, fh: ForecastingHorizon, X=None):
+        fh_abs = fh.to_absolute_index(self.cutoff)
+        fam_level_x = X.index.get_level_values(1) if X is not None else None
+        preds_list = []
+
+        for fam in self._families_:
+            fc = self._family_models_[fam]
+            Xf = X.loc[fam_level_x == fam] if X is not None else None
+            if fc is None:
+                if Xf is not None:
+                    pf = pd.DataFrame({self._target_col_: np.zeros(len(Xf), dtype=np.float64)}, index=Xf.index)
+                else:
+                    stores = self._y.index.get_level_values(0).unique()
+                    idx_f = pd.MultiIndex.from_product([stores, [fam], fh_abs], names=self._index_names_)
+                    pf = pd.DataFrame({self._target_col_: np.zeros(len(idx_f), dtype=np.float64)}, index=idx_f)
+            else:
+                pf = fc.predict(fh=fh, X=Xf)
+            preds_list.append(pf)
+
+        return pd.concat(preds_list, axis=0).sort_index()
 
 
 class PanelHorizonEnsembleForecaster(BaseForecaster):
@@ -816,6 +928,277 @@ def make_recursive_catboost_forecaster(**cb_kwargs) -> TransformedTargetForecast
             ("pipeline", make_recursive_catboost_pipeline(**cb_kwargs)),
         ]
     )
+
+
+def make_by_family_lgbm_forecaster(**lgbm_kwargs) -> TransformedTargetForecaster:
+    """Mô hình sktime chuyên biệt 33 ngành hàng dùng LightGBM (`PanelByFamilyForecaster`)."""
+    params = {
+        "n_estimators": 550,
+        "learning_rate": 0.035,
+        "num_leaves": 31,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.75,
+        "min_child_samples": 25,
+        "reg_alpha": 0.5,
+        "reg_lambda": 1.5,
+        "random_state": 42,
+        "n_jobs": -1,
+        "verbose": -1,
+    }
+    params.update(lgbm_kwargs)
+    base_fc = PanelRecursiveGlobalForecaster(estimator=LGBMRegressor(**params))
+    pipe = ForecastingPipeline(
+        steps=[
+            ("dt_features", _make_datetime_transformer()),
+            ("by_family", PanelByFamilyForecaster(base_forecaster=base_fc)),
+        ]
+    )
+    return TransformedTargetForecaster(steps=[("log1p", PanelLog1pTransformer()), ("pipeline", pipe)])
+
+
+def make_by_family_scaled_lgbm_forecaster(
+    lags: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 7, 14, 21, 28, 56),
+    use_yearly_lag: bool = True,
+    recency_decay: float = 0.65,
+    **lgbm_kwargs,
+) -> TransformedTargetForecaster:
+    """Mô hình By-Family LightGBM kết hợp chuẩn hóa MinMax `[0, 1]` theo từng chuỗi sau `log1p`."""
+    params = {
+        "n_estimators": 550,
+        "learning_rate": 0.035,
+        "num_leaves": 31,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.75,
+        "min_child_samples": 25,
+        "reg_alpha": 0.5,
+        "reg_lambda": 1.5,
+        "random_state": 108,
+        "n_jobs": -1,
+        "verbose": -1,
+    }
+    params.update(lgbm_kwargs)
+    base_fc = PanelRecursiveGlobalForecaster(
+        estimator=LGBMRegressor(**params),
+        lags=lags,
+        use_yearly_lag=use_yearly_lag,
+        recency_decay=recency_decay,
+    )
+    pipe = ForecastingPipeline(
+        steps=[
+            ("dt_features", _make_datetime_transformer()),
+            ("by_family", PanelByFamilyForecaster(base_forecaster=base_fc)),
+        ]
+    )
+    return TransformedTargetForecaster(steps=[("log1p_scaled", PanelLog1pScaledTransformer()), ("pipeline", pipe)])
+
+
+def make_by_family_scaled_xgb_forecaster(
+    lags: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 7, 14, 21, 28, 56),
+    use_yearly_lag: bool = True,
+    recency_decay: float = 0.65,
+    **xgb_kwargs,
+) -> TransformedTargetForecaster:
+    """Mô hình By-Family XGBoost kết hợp chuẩn hóa MinMax `[0, 1]` theo từng chuỗi sau `log1p`."""
+    params = {
+        "n_estimators": 500,
+        "learning_rate": 0.035,
+        "max_depth": 6,
+        "subsample": 0.8,
+        "colsample_bytree": 0.75,
+        "min_child_weight": 15,
+        "reg_alpha": 0.5,
+        "reg_lambda": 1.5,
+        "tree_method": "hist",
+        "random_state": 108,
+        "n_jobs": -1,
+    }
+    params.update(xgb_kwargs)
+    base_fc = PanelRecursiveGlobalForecaster(
+        estimator=XGBRegressor(**params),
+        lags=lags,
+        use_yearly_lag=use_yearly_lag,
+        recency_decay=recency_decay,
+    )
+    pipe = ForecastingPipeline(
+        steps=[
+            ("dt_features", _make_datetime_transformer()),
+            ("by_family", PanelByFamilyForecaster(base_forecaster=base_fc)),
+        ]
+    )
+    return TransformedTargetForecaster(steps=[("log1p_scaled", PanelLog1pScaledTransformer()), ("pipeline", pipe)])
+
+
+def make_by_family_xgb_forecaster(**xgb_kwargs) -> TransformedTargetForecaster:
+    """Mô hình sktime chuyên biệt 33 ngành hàng dùng XGBoost (`PanelByFamilyForecaster`)."""
+    params = {
+        "n_estimators": 500,
+        "learning_rate": 0.035,
+        "max_depth": 6,
+        "subsample": 0.8,
+        "colsample_bytree": 0.75,
+        "min_child_weight": 15,
+        "reg_alpha": 0.5,
+        "reg_lambda": 1.5,
+        "tree_method": "hist",
+        "random_state": 42,
+        "n_jobs": -1,
+    }
+    params.update(xgb_kwargs)
+    base_fc = PanelRecursiveGlobalForecaster(estimator=XGBRegressor(**params))
+    pipe = ForecastingPipeline(
+        steps=[
+            ("dt_features", _make_datetime_transformer()),
+            ("by_family", PanelByFamilyForecaster(base_forecaster=base_fc)),
+        ]
+    )
+    return TransformedTargetForecaster(steps=[("log1p", PanelLog1pTransformer()), ("pipeline", pipe)])
+
+
+def make_by_family_catboost_forecaster(**cb_kwargs) -> TransformedTargetForecaster:
+    """Mô hình sktime chuyên biệt 33 ngành hàng dùng CatBoost (`PanelByFamilyForecaster`)."""
+    params = {
+        "iterations": 650,
+        "learning_rate": 0.05,
+        "depth": 6,
+        "l2_leaf_reg": 5.0,
+        "random_seed": 42,
+        "thread_count": -1,
+        "verbose": 0,
+        "allow_writing_files": False,
+    }
+    params.update(cb_kwargs)
+    base_fc = PanelRecursiveGlobalForecaster(estimator=CatBoostRegressor(**params))
+    pipe = ForecastingPipeline(
+        steps=[
+            ("dt_features", _make_datetime_transformer()),
+            ("by_family", PanelByFamilyForecaster(base_forecaster=base_fc)),
+        ]
+    )
+    return TransformedTargetForecaster(steps=[("log1p", PanelLog1pTransformer()), ("pipeline", pipe)])
+
+
+def make_by_family_direct_lgbm_forecaster(**lgbm_kwargs) -> TransformedTargetForecaster:
+    """Mô hình sktime chuyên biệt 33 ngành × 3 chặng Multi-Horizon Direct dùng LightGBM."""
+    params = {
+        "n_estimators": 500,
+        "learning_rate": 0.035,
+        "num_leaves": 31,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.75,
+        "min_child_samples": 25,
+        "reg_alpha": 0.5,
+        "reg_lambda": 1.5,
+        "random_state": 42,
+        "n_jobs": -1,
+        "verbose": -1,
+    }
+    params.update(lgbm_kwargs)
+    base_fc = PanelMultiHorizonDirectForecaster(
+        estimator=LGBMRegressor(**params),
+        bands=((1, 4, 4), (5, 10, 10), (11, 16, 16)),
+        recency_decay=0.80,
+    )
+    pipe = ForecastingPipeline(
+        steps=[
+            ("dt_features", _make_datetime_transformer()),
+            ("by_family_direct", PanelByFamilyForecaster(base_forecaster=base_fc)),
+        ]
+    )
+    return TransformedTargetForecaster(steps=[("log1p", PanelLog1pTransformer()), ("pipeline", pipe)])
+
+
+class WeightedARXRidgeRegressor(BaseEstimator, RegressorMixin):
+    """Bộ hồi quy tuyến tính ARX Ridge có One-Hot Fixed Effects cho cửa hàng/thứ/tháng và trọng số thời gian."""
+
+    _CAT_CANDIDATES = ("store_code", "day_of_week", "month_of_year")
+
+    def __init__(self, alpha: float = 50.0):
+        self.alpha = alpha
+
+    def fit(self, X, y, sample_weight=None):
+        if isinstance(X, pd.DataFrame):
+            cat_cols = [c for c in self._CAT_CANDIDATES if c in X.columns]
+            num_cols = [c for c in X.columns if c not in cat_cols]
+            self.preproc_ = ColumnTransformer(
+                transformers=[
+                    ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+                    (
+                        "num",
+                        Pipeline(
+                            [
+                                ("imp", SimpleImputer(strategy="median", keep_empty_features=True)),
+                                ("sc", StandardScaler()),
+                            ]
+                        ),
+                        num_cols,
+                    ),
+                ]
+            )
+            Xt = self.preproc_.fit_transform(X)
+        else:
+            self.preproc_ = Pipeline(
+                [
+                    ("imp", SimpleImputer(strategy="median", keep_empty_features=True)),
+                    ("sc", StandardScaler()),
+                ]
+            )
+            Xt = self.preproc_.fit_transform(X)
+
+        self.ridge_ = Ridge(alpha=self.alpha, random_state=42)
+        self.ridge_.fit(Xt, y, sample_weight=sample_weight)
+        return self
+
+    def predict(self, X):
+        Xt = self.preproc_.transform(X)
+        return self.ridge_.predict(Xt)
+
+
+def make_by_family_ridge_forecaster(alpha: float = 50.0, recency_decay: float = 0.85) -> TransformedTargetForecaster:
+    """Mô hình sktime chuyên biệt 33 ngành hàng dùng hồi quy tuyến tính ARX Ridge (khác họ cây GBDT)."""
+    base_fc = PanelRecursiveGlobalForecaster(
+        estimator=WeightedARXRidgeRegressor(alpha=alpha),
+        recency_decay=recency_decay,
+    )
+    pipe = ForecastingPipeline(
+        steps=[
+            ("dt_features", _make_datetime_transformer()),
+            ("by_family_ridge", PanelByFamilyForecaster(base_forecaster=base_fc)),
+        ]
+    )
+    return TransformedTargetForecaster(steps=[("log1p", PanelLog1pTransformer()), ("pipeline", pipe)])
+
+
+def make_by_family_direct_xgb_forecaster(**xgb_kwargs) -> TransformedTargetForecaster:
+    """Mô hình sktime chuyên biệt 33 ngành × 3 chặng Multi-Horizon Direct dùng XGBoost."""
+    params = {
+        "n_estimators": 450,
+        "learning_rate": 0.035,
+        "max_depth": 6,
+        "subsample": 0.8,
+        "colsample_bytree": 0.75,
+        "min_child_weight": 15,
+        "reg_alpha": 0.5,
+        "reg_lambda": 1.5,
+        "tree_method": "hist",
+        "random_state": 42,
+        "n_jobs": -1,
+    }
+    params.update(xgb_kwargs)
+    base_fc = PanelMultiHorizonDirectForecaster(
+        estimator=XGBRegressor(**params),
+        bands=((1, 4, 4), (5, 10, 10), (11, 16, 16)),
+        recency_decay=0.80,
+    )
+    pipe = ForecastingPipeline(
+        steps=[
+            ("dt_features", _make_datetime_transformer()),
+            ("by_family_direct", PanelByFamilyForecaster(base_forecaster=base_fc)),
+        ]
+    )
+    return TransformedTargetForecaster(steps=[("log1p", PanelLog1pTransformer()), ("pipeline", pipe)])
 
 
 def make_sktime_ensemble_forecaster(

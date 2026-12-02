@@ -16,11 +16,21 @@ _CACHED_RAW_PRE2015: pd.DataFrame | None = None
 
 
 def load_splits(data_dir: str | Path = "data") -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Đọc các tập dữ liệu train_split, validate_split và test_split."""
+    """Đọc các tập dữ liệu train_split, validate_split và test_split (tự động cắt từ train.csv nếu chưa có file split)."""
     data_path = Path(data_dir)
-    train_df = pd.read_csv(data_path / "train_split.csv")
-    val_df = pd.read_csv(data_path / "validate_split.csv")
-    test_df = pd.read_csv(data_path / "test_split.csv")
+    if (data_path / "train_split.csv").exists():
+        train_df = pd.read_csv(data_path / "train_split.csv")
+        val_df = pd.read_csv(data_path / "validate_split.csv")
+        test_df = pd.read_csv(data_path / "test_split.csv")
+        return train_df, val_df, test_df
+
+    raw = pd.read_csv(
+        data_path / "train.csv",
+        usecols=["id", "date", "store_nbr", "family", "sales", "onpromotion"],
+    )
+    train_df = raw[(raw["date"] >= "2015-06-01") & (raw["date"] <= "2017-07-14")].reset_index(drop=True)
+    val_df = raw[(raw["date"] >= "2017-07-15") & (raw["date"] <= "2017-07-30")].reset_index(drop=True)
+    test_df = raw[(raw["date"] >= "2017-07-31") & (raw["date"] <= "2017-08-15")].reset_index(drop=True)
     return train_df, val_df, test_df
 
 
@@ -165,6 +175,20 @@ def _build_store_date_context(
         ctx["is_event_day"] = is_event
         ctx["is_work_day"] = is_work
 
+        # Tách riêng 6 ngày lễ/sự kiện quốc gia có tác động doanh số mạnh nhất (từ top Darts/GBDT notebooks)
+        nat_hol_rows = hol[(~hol["transferred"]) & (hol["locale"] == "National") & (hol["type"] != "Work Day")]
+        nat_desc = nat_hol_rows["description"].astype(str).str.lower()
+        specific_holidays = {
+            "nat_navidad": nat_hol_rows[nat_desc.str.contains("navidad", na=False)]["date"],
+            "nat_dia_la_madre": nat_hol_rows[nat_desc.str.contains("madre", na=False)]["date"],
+            "nat_dia_trabajo": nat_hol_rows[nat_desc.str.contains("trabajo", na=False)]["date"],
+            "nat_primer_dia_ano": nat_hol_rows[nat_desc.str.contains("primer dia del ano", na=False)]["date"],
+            "nat_futbol": nat_hol_rows[nat_desc.str.contains("futbol", na=False)]["date"],
+            "nat_dia_difuntos": nat_hol_rows[nat_desc.str.contains("difuntos", na=False)]["date"],
+        }
+        for hcol, hdates in specific_holidays.items():
+            ctx[hcol] = np.asarray(d_level.isin(set(hdates)), dtype=np.int8)
+
         grp_hol = ctx.groupby(level="store_nbr", sort=False)["is_effective_holiday"]
         ctx["holiday_lead_1"] = grp_hol.shift(-1).fillna(0).astype(np.int8)
         ctx["holiday_lead_2"] = grp_hol.shift(-2).fillna(0).astype(np.int8)
@@ -188,8 +212,10 @@ def _build_store_date_context(
         oil_feat = pd.DataFrame(index=full_oil_dates)
         oil_feat["oil_price"] = oil_s.astype(np.float32)
         oil_feat["oil_roll_mean_7"] = oil_s.rolling(7, min_periods=1).mean().astype(np.float32)
-        oil_feat["oil_roll_mean_28"] = oil_s.rolling(28, min_periods=1).mean().astype(np.float32)
+        oil_roll28 = oil_s.rolling(28, min_periods=1).mean()
+        oil_feat["oil_roll_mean_28"] = oil_roll28.astype(np.float32)
         oil_feat["oil_change_7d"] = (oil_s - oil_s.shift(7)).fillna(0.0).astype(np.float32)
+        oil_feat["oil_price_shock"] = ((oil_s / np.maximum(oil_roll28, 1.0)) - 1.0).astype(np.float32)
 
         oil_aligned = oil_feat.reindex(sd_idx.get_level_values("date"))
         oil_aligned.index = sd_idx
@@ -273,6 +299,8 @@ def _build_exogenous_features(
     X["store_code"] = stores.map(store_map).astype(np.int16)
     X["family_code"] = families.map(family_map).astype(np.int16)
     X["onpromotion"] = promo
+    if "promo_schedule_repaired" in full_grid.columns:
+        X["promo_schedule_repaired"] = full_grid["promo_schedule_repaired"].astype(np.int8)
     X["log1p_onpromotion"] = log_promo
     X["has_promo"] = (promo > 0).astype(np.int8)
 
@@ -303,11 +331,47 @@ def _build_exogenous_features(
         .transform("mean")
         .astype(np.float32)
     )
+    X["promo_rel_vs_family"] = (X["log1p_onpromotion"] - X["family_promo_mean"]).astype(np.float32)
+    X["store_active_promo_share"] = (
+        X.groupby(level=["store_nbr", "date"], sort=False)["has_promo"]
+        .transform("mean")
+        .astype(np.float32)
+    )
+    X["family_active_promo_share"] = (
+        X.groupby(level=["family", "date"], sort=False)["has_promo"]
+        .transform("mean")
+        .astype(np.float32)
+    )
+
+    # Ngữ cảnh rổ 14 ngành hàng chủ lực kéo lưu lượng khách toàn cửa hàng (từ rouaanaim 0.36999)
+    staple_families = {
+        "BEVERAGES",
+        "BREAD/BAKERY",
+        "CLEANING",
+        "DAIRY",
+        "DELI",
+        "EGGS",
+        "FROZEN FOODS",
+        "GROCERY I",
+        "HOME CARE",
+        "MEATS",
+        "PERSONAL CARE",
+        "POULTRY",
+        "PRODUCE",
+        "LIQUOR,WINE,BEER",
+    }
+    is_staple = families.isin(staple_families)
+    staple_lp = pd.Series(np.where(is_staple, log_promo.to_numpy(), np.nan), index=idx)
+    store_staple = staple_lp.groupby(level=["store_nbr", "date"], sort=False).transform("mean").fillna(0.0)
+    chain_staple = staple_lp.groupby(level="date", sort=False).transform("mean").fillna(0.0)
+    X["store_staple_promo_mean"] = store_staple.astype(np.float32)
+    X["store_staple_promo_rel"] = (store_staple - chain_staple).astype(np.float32)
 
     day = dates.day
     month = dates.month
     dow = dates.dayofweek
     doy = dates.dayofyear
+    month_len = dates.days_in_month
 
     X["is_jan1"] = full_grid["is_jan1"].astype(np.int8)
     X["is_jan2"] = full_grid["is_jan2"].astype(np.int8)
@@ -317,6 +381,19 @@ def _build_exogenous_features(
     X["is_payday_window"] = (
         day.isin([14, 15, 16, 1]) | dates.is_month_end | (dates + pd.Timedelta(days=1)).is_month_end
     ).astype(np.int8)
+    X["days_to_payday"] = np.minimum.reduce(
+        [np.abs(day.to_numpy() - 15), day.to_numpy(), (month_len - day).to_numpy()]
+    ).astype(np.float32)
+
+    wage_phase = np.where(
+        day.to_numpy() < 16,
+        (day.to_numpy() - 1.0) / 15.0,
+        (day.to_numpy() - 16.0) / np.maximum(month_len.to_numpy() - 15.0, 1.0),
+    )
+    X["wage_sin"] = np.sin(2.0 * np.pi * wage_phase).astype(np.float32)
+    X["wage_cos"] = np.cos(2.0 * np.pi * wage_phase).astype(np.float32)
+    X["wage_sin2"] = np.sin(4.0 * np.pi * wage_phase).astype(np.float32)
+    X["wage_cos2"] = np.cos(4.0 * np.pi * wage_phase).astype(np.float32)
 
     X["dow_sin"] = np.sin(2.0 * np.pi * dow / 7.0).astype(np.float32)
     X["dow_cos"] = np.cos(2.0 * np.pi * dow / 7.0).astype(np.float32)
@@ -324,6 +401,8 @@ def _build_exogenous_features(
     X["dom_cos"] = np.cos(2.0 * np.pi * day / 31.0).astype(np.float32)
     X["doy_sin"] = np.sin(2.0 * np.pi * doy / 365.25).astype(np.float32)
     X["doy_cos"] = np.cos(2.0 * np.pi * doy / 365.25).astype(np.float32)
+    X["doy_sin2"] = np.sin(4.0 * np.pi * doy / 365.25).astype(np.float32)
+    X["doy_cos2"] = np.cos(4.0 * np.pi * doy / 365.25).astype(np.float32)
 
     if store_date_ctx is not None and len(store_date_ctx.columns) > 0:
         sd_lookup = pd.MultiIndex.from_arrays([stores, dates], names=["store_nbr", "date"])
@@ -346,6 +425,63 @@ def _build_exogenous_features(
             ).astype(np.int8)
 
     return X
+
+
+def _repair_anomalous_future_promo_schedule(
+    full_grid: pd.DataFrame,
+    stores: list[int],
+    families: list[str],
+    all_dates: pd.DatetimeIndex,
+    max_train_date: pd.Timestamp,
+) -> pd.DataFrame:
+    """Repair unusually concentrated promotion spikes in known future schedules.
+
+    This follows a technique from a high-scoring Kaggle notebook: compare each
+    future day's total and cross-store spread with the previous eight matching
+    weekdays, then replace an anomalous schedule with the median nearby weekday
+    schedule. Historical promotion values are never changed.
+    """
+    result = full_grid.copy()
+    n_dates = len(all_dates)
+    values = result["onpromotion"].to_numpy(dtype=np.float32).reshape(
+        len(stores), len(families), n_dates
+    ).transpose(2, 0, 1)
+    original_values = values.copy()
+    repaired = np.zeros((n_dates, len(stores)), dtype=np.int8)
+    cutoff = int(all_dates.searchsorted(max_train_date, side="right") - 1)
+
+    for day in range(max(cutoff + 1, 56), n_dates):
+        reference = original_values[day - 7 * np.arange(1, 9)]
+        typical_size = float(np.median(reference.sum(axis=(1, 2))))
+        typical_spread = float(np.median(np.log1p(reference).std(axis=1).mean(axis=1)))
+        observed = original_values[day]
+        observed_spread = float(np.log1p(observed).std(axis=0).mean())
+        neighbor_days = [
+            day + offset for offset in (-14, -7, 7, 14) if 0 <= day + offset < n_dates
+        ]
+        if (
+            typical_size > 0
+            and observed.sum() > 1.45 * typical_size
+            and observed_spread < 0.65 * typical_spread
+        ):
+            if neighbor_days:
+                values[day] = np.median(original_values[neighbor_days], axis=0)
+                repaired[day, :] = 1
+            continue
+
+        # Isolated single-store missing promo schedule surrounded by active days
+        if 1 <= day < n_dates - 1 and neighbor_days:
+            active = original_values[day - 1 : day + 2].sum(axis=2) > 0
+            if int((~active[1]).sum()) <= 4:
+                blank_stores = np.flatnonzero(active[0] & (~active[1]) & active[2])
+                if len(blank_stores) > 0:
+                    med_sched = np.median(original_values[neighbor_days], axis=0)
+                    values[day, blank_stores, :] = med_sched[blank_stores, :]
+                    repaired[day, blank_stores] = 1
+
+    result["onpromotion"] = values.transpose(1, 2, 0).reshape(-1)
+    result["promo_schedule_repaired"] = np.repeat(repaired.T, len(families), axis=0).reshape(-1)
+    return result
 
 
 def build_sktime_panel(
@@ -417,6 +553,13 @@ def build_sktime_panel(
     )
     dates_idx = full_index.get_level_values("date")
     combined_x["onpromotion"] = combined_x["onpromotion"].fillna(0)
+    combined_x = _repair_anomalous_future_promo_schedule(
+        combined_x,
+        stores,
+        families,
+        all_dates,
+        max_train_date,
+    )
     combined_x["is_jan1"] = ((dates_idx.month == 1) & (dates_idx.day == 1)).astype(np.int8)
     combined_x["is_jan2"] = ((dates_idx.month == 1) & (dates_idx.day == 2)).astype(np.int8)
 
@@ -529,6 +672,66 @@ class PanelLog1pTransformer(BaseTransformer):
         )
 
 
+class PanelLog1pScaledTransformer(BaseTransformer):
+    """Transformer chuẩn sktime áp dụng `log1p` rồi chuẩn hóa MinMax `[0, 1]` theo từng chuỗi `(store, family)`."""
+
+    _tags = {
+        "scitype:transform-input": "Series",
+        "scitype:transform-output": "Series",
+        "scitype:instancewise": False,
+        "X_inner_mtype": ["pd.DataFrame", "pd-multiindex", "pd_multiindex_hier"],
+        "y_inner_mtype": "None",
+        "fit_is_empty": False,
+        "transform-returns-same-time-index": True,
+        "capability:inverse_transform": True,
+        "skip-inverse-transform": False,
+        "capability:multivariate": True,
+    }
+
+    def _fit(self, X, y=None):
+        col = X.columns[0]
+        z = pd.Series(np.log1p(np.clip(X[col].to_numpy(dtype=np.float64), 0.0, None)), index=X.index)
+        if isinstance(X.index, pd.MultiIndex) and X.index.nlevels >= 2:
+            grp_levels = list(range(X.index.nlevels - 1))
+            g = z.groupby(level=grp_levels, sort=False)
+            self._z_min_ = g.min()
+            z_max = g.max()
+            span = z_max - self._z_min_
+            self._z_scale_ = span.where(span > 1e-6, 1.0)
+            self._is_multi_ = True
+        else:
+            z_min = float(z.min())
+            span = float(z.max() - z_min)
+            self._z_min_ = z_min
+            self._z_scale_ = span if span > 1e-6 else 1.0
+            self._is_multi_ = False
+        return self
+
+    def _align_stats(self, idx: pd.Index) -> tuple[np.ndarray, np.ndarray]:
+        if self._is_multi_ and isinstance(idx, pd.MultiIndex):
+            key_idx = idx.droplevel(-1)
+            z_min = self._z_min_.reindex(key_idx).fillna(0.0).to_numpy(dtype=np.float64)
+            z_scale = self._z_scale_.reindex(key_idx).fillna(1.0).to_numpy(dtype=np.float64)
+            return z_min, z_scale
+        return np.full(len(idx), float(self._z_min_), dtype=np.float64), np.full(
+            len(idx), float(self._z_scale_), dtype=np.float64
+        )
+
+    def _transform(self, X, y=None):
+        col = X.columns[0]
+        z = np.log1p(np.clip(X[col].to_numpy(dtype=np.float64), 0.0, None))
+        z_min, z_scale = self._align_stats(X.index)
+        scaled = (z - z_min) / z_scale
+        return pd.DataFrame({col: scaled}, index=X.index)
+
+    def _inverse_transform(self, X, y=None):
+        col = X.columns[0]
+        scaled = X[col].to_numpy(dtype=np.float64)
+        z_min, z_scale = self._align_stats(X.index)
+        z = np.clip(scaled * z_scale + z_min, 0.0, 20.0)
+        return pd.DataFrame({col: np.clip(np.expm1(z), 0.0, None)}, index=X.index)
+
+
 def compute_promo_lift_stats(
     y_vals: np.ndarray,
     has_promo: np.ndarray,
@@ -585,26 +788,27 @@ class PanelLagWindowTransformer(BaseTransformer):
         self.windows = windows
         super().__init__()
 
-    def _effective_lags(self) -> tuple[int, ...]:
+    def _effective_lags(self, has_lag728: bool = False) -> tuple[int, ...]:
         if self.lags is not None:
             return self.lags
         ml = self.min_lag
-        base = sorted(
-            {
-                ml,
-                ml + 1,
-                ml + 2,
-                ml + 3,
-                7,
-                14,
-                21,
-                28,
-                35,
-                42,
-                56,
-                364,
-            }
-        )
+        base_set = {
+            ml,
+            ml + 1,
+            ml + 2,
+            ml + 3,
+            7,
+            14,
+            21,
+            28,
+            35,
+            42,
+            56,
+            364,
+        }
+        if has_lag728:
+            base_set.add(728)
+        base = sorted(base_set)
         return tuple(l for l in base if l >= ml)
 
     def _fit(self, X, y=None):
@@ -647,19 +851,22 @@ class PanelLagWindowTransformer(BaseTransformer):
         s_mean = np.zeros(n_series, dtype=np.float32)
         s_std = np.zeros(n_series, dtype=np.float32)
         s_max = np.zeros(n_series, dtype=np.float32)
+        s_all_max = Y_mat.max(axis=1).astype(np.float32)
         s_zrate = np.ones(n_series, dtype=np.float32)
 
         if np.any(has_valid):
             s_mean[has_valid] = np.nanmean(Y_masked[has_valid], axis=1).astype(np.float32)
             s_std[has_valid] = np.nanstd(Y_masked[has_valid], axis=1).astype(np.float32)
-            s_max[has_valid] = np.nanmax(Y_masked[has_valid], axis=1).astype(np.float32)
+            s_max = Y_mat[:, -min(n_dates, 400) :].max(axis=1).astype(np.float32)
             zero_hits = ((Y_mat <= 1e-6) & V_mat).sum(axis=1)
             s_zrate[has_valid] = (zero_hits[has_valid] / valid_counts[has_valid]).astype(np.float32)
 
         self._s_mean_ = s_mean
         self._s_std_ = s_std
         self._s_max_ = s_max
+        self._s_all_max_ = s_all_max
         self._s_zrate_ = s_zrate
+        self._has_lag728_ = bool(n_dates > 1100)
 
         if "has_promo" in X_sorted.columns:
             self._s_promo_lift_ = compute_promo_lift_stats(
@@ -704,7 +911,7 @@ class PanelLagWindowTransformer(BaseTransformer):
 
         target_t = np.searchsorted(all_dates, x_dates)
         n_t = len(target_t)
-        eff_lags = self._effective_lags()
+        eff_lags = self._effective_lags(has_lag728=getattr(self, "_has_lag728_", False))
 
         cols_2d: dict[str, np.ndarray] = {}
         for lag in eff_lags:
@@ -791,6 +998,7 @@ class PanelLagWindowTransformer(BaseTransformer):
         flat_feats["series_hist_mean"] = np.repeat(self._s_mean_, n_t)
         flat_feats["series_hist_std"] = np.repeat(self._s_std_, n_t)
         flat_feats["series_hist_max"] = np.repeat(self._s_max_, n_t)
+        flat_feats["series_all_max"] = np.repeat(self._s_all_max_, n_t)
         flat_feats["series_zero_rate"] = np.repeat(self._s_zrate_, n_t)
         flat_feats["series_promo_lift"] = np.repeat(self._s_promo_lift_, n_t)
 
