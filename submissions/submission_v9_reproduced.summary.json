@@ -1,0 +1,280 @@
+{
+  "val2_oos_rmsle": 0.38241,
+  "val2_oof_rmsle": 0.37999,
+  "oos_test_rmsle": 0.38035,
+  "global_weights": {
+    "Neural_Hurdle": 0.21756,
+    "Neural_HurdleMatched": 0.27131,
+    "Neural_Factor": 0.13164,
+    "Neural_Graph": 0.04025,
+    "ByFam_Scaled_LGBM": 0.05377,
+    "ByFam_Unscaled_LGBM": 0.28547
+  },
+  "family_weights": {
+    "AUTOMOTIVE": {
+      "Neural_Hurdle": 0.18854,
+      "Neural_HurdleMatched": 0.25992,
+      "Neural_Factor": 0.14657,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.08987,
+      "ByFam_Unscaled_LGBM": 0.3151
+    },
+    "BABY CARE": {
+      "Neural_Hurdle": 0.28498,
+      "Neural_HurdleMatched": 0.41921,
+      "Neural_Factor": 0.1096,
+      "Neural_Graph": 0.07736,
+      "ByFam_Scaled_LGBM": 0.0,
+      "ByFam_Unscaled_LGBM": 0.10885
+    },
+    "BEAUTY": {
+      "Neural_Hurdle": 0.41518,
+      "Neural_HurdleMatched": 0.15382,
+      "Neural_Factor": 0.38398,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.0,
+      "ByFam_Unscaled_LGBM": 0.04702
+    },
+    "BEVERAGES": {
+      "Neural_Hurdle": 0.11441,
+      "Neural_HurdleMatched": 0.17336,
+      "Neural_Factor": 0.34829,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.08068,
+      "ByFam_Unscaled_LGBM": 0.28326
+    },
+    "BOOKS": {
+      "Neural_Hurdle": 0.37095,
+      "Neural_HurdleMatched": 0.44613,
+      "Neural_Factor": 0.115,
+      "Neural_Graph": 0.02179,
+      "ByFam_Scaled_LGBM": 0.0,
+      "ByFam_Unscaled_LGBM": 0.04613
+    },
+    "BREAD/BAKERY": {
+      "Neural_Hurdle": 0.20034,
+      "Neural_HurdleMatched": 0.1236,
+      "Neural_Factor": 0.36576,
+      "Neural_Graph": 0.00724,
+      "ByFam_Scaled_LGBM": 0.07561,
+      "ByFam_Unscaled_LGBM": 0.22744
+    },
+    "CELEBRATION": {
+      "Neural_Hurdle": 0.06767,
+      "Neural_HurdleMatched": 0.08718,
+      "Neural_Factor": 0.26771,
+      "Neural_Graph": 0.05029,
+      "ByFam_Scaled_LGBM": 0.18948,
+      "ByFam_Unscaled_LGBM": 0.33768
+    },
+    "CLEANING": {
+      "Neural_Hurdle": 0.35594,
+      "Neural_HurdleMatched": 0.0,
+      "Neural_Factor": 0.02412,
+      "Neural_Graph": 0.00354,
+      "ByFam_Scaled_LGBM": 0.32033,
+      "ByFam_Unscaled_LGBM": 0.29607
+    },
+    "DAIRY": {
+      "Neural_Hurdle": 0.0,
+      "Neural_HurdleMatched": 0.04534,
+      "Neural_Factor": 0.38171,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.22309,
+      "ByFam_Unscaled_LGBM": 0.34986
+    },
+    "DELI": {
+      "Neural_Hurdle": 0.0,
+      "Neural_HurdleMatched": 0.15391,
+      "Neural_Factor": 0.45427,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.09411,
+      "ByFam_Unscaled_LGBM": 0.29772
+    },
+    "EGGS": {
+      "Neural_Hurdle": 0.17734,
+      "Neural_HurdleMatched": 0.24259,
+      "Neural_Factor": 0.34673,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.01377,
+      "ByFam_Unscaled_LGBM": 0.21957
+    },
+    "FROZEN FOODS": {
+      "Neural_Hurdle": 0.08759,
+      "Neural_HurdleMatched": 0.11685,
+      "Neural_Factor": 0.32742,
+      "Neural_Graph": 0.0141,
+      "ByFam_Scaled_LGBM": 0.04926,
+      "ByFam_Unscaled_LGBM": 0.40478
+    },
+    "GROCERY I": {
+      "Neural_Hurdle": 0.10056,
+      "Neural_HurdleMatched": 0.07784,
+      "Neural_Factor": 0.22441,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.21773,
+      "ByFam_Unscaled_LGBM": 0.37947
+    },
+    "GROCERY II": {
+      "Neural_Hurdle": 0.09034,
+      "Neural_HurdleMatched": 0.34455,
+      "Neural_Factor": 0.0,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.5217,
+      "ByFam_Unscaled_LGBM": 0.04341
+    },
+    "HARDWARE": {
+      "Neural_Hurdle": 0.28948,
+      "Neural_HurdleMatched": 0.33877,
+      "Neural_Factor": 0.10875,
+      "Neural_Graph": 0.05664,
+      "ByFam_Scaled_LGBM": 0.00883,
+      "ByFam_Unscaled_LGBM": 0.19754
+    },
+    "HOME AND KITCHEN I": {
+      "Neural_Hurdle": 0.21756,
+      "Neural_HurdleMatched": 0.27131,
+      "Neural_Factor": 0.13164,
+      "Neural_Graph": 0.04025,
+      "ByFam_Scaled_LGBM": 0.05377,
+      "ByFam_Unscaled_LGBM": 0.28547
+    },
+    "HOME AND KITCHEN II": {
+      "Neural_Hurdle": 0.15879,
+      "Neural_HurdleMatched": 0.14637,
+      "Neural_Factor": 0.33227,
+      "Neural_Graph": 0.23494,
+      "ByFam_Scaled_LGBM": 0.0,
+      "ByFam_Unscaled_LGBM": 0.12763
+    },
+    "HOME APPLIANCES": {
+      "Neural_Hurdle": 0.27904,
+      "Neural_HurdleMatched": 0.45231,
+      "Neural_Factor": 0.0,
+      "Neural_Graph": 0.26865,
+      "ByFam_Scaled_LGBM": 0.0,
+      "ByFam_Unscaled_LGBM": 0.0
+    },
+    "HOME CARE": {
+      "Neural_Hurdle": 0.02874,
+      "Neural_HurdleMatched": 0.0216,
+      "Neural_Factor": 0.51685,
+      "Neural_Graph": 0.00637,
+      "ByFam_Scaled_LGBM": 0.14498,
+      "ByFam_Unscaled_LGBM": 0.28146
+    },
+    "LADIESWEAR": {
+      "Neural_Hurdle": 0.0,
+      "Neural_HurdleMatched": 0.32449,
+      "Neural_Factor": 0.26305,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.08194,
+      "ByFam_Unscaled_LGBM": 0.33052
+    },
+    "LAWN AND GARDEN": {
+      "Neural_Hurdle": 0.16117,
+      "Neural_HurdleMatched": 0.26381,
+      "Neural_Factor": 3e-05,
+      "Neural_Graph": 0.22542,
+      "ByFam_Scaled_LGBM": 0.04066,
+      "ByFam_Unscaled_LGBM": 0.3089
+    },
+    "LINGERIE": {
+      "Neural_Hurdle": 0.34475,
+      "Neural_HurdleMatched": 0.17748,
+      "Neural_Factor": 0.06603,
+      "Neural_Graph": 0.00609,
+      "ByFam_Scaled_LGBM": 0.04113,
+      "ByFam_Unscaled_LGBM": 0.36452
+    },
+    "LIQUOR,WINE,BEER": {
+      "Neural_Hurdle": 0.03352,
+      "Neural_HurdleMatched": 0.26065,
+      "Neural_Factor": 0.34552,
+      "Neural_Graph": 0.13574,
+      "ByFam_Scaled_LGBM": 0.03171,
+      "ByFam_Unscaled_LGBM": 0.19284
+    },
+    "MAGAZINES": {
+      "Neural_Hurdle": 0.25817,
+      "Neural_HurdleMatched": 0.12255,
+      "Neural_Factor": 0.1132,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.0,
+      "ByFam_Unscaled_LGBM": 0.50608
+    },
+    "MEATS": {
+      "Neural_Hurdle": 0.15058,
+      "Neural_HurdleMatched": 0.17966,
+      "Neural_Factor": 0.31311,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.06144,
+      "ByFam_Unscaled_LGBM": 0.29522
+    },
+    "PERSONAL CARE": {
+      "Neural_Hurdle": 0.10891,
+      "Neural_HurdleMatched": 0.12649,
+      "Neural_Factor": 0.26801,
+      "Neural_Graph": 0.197,
+      "ByFam_Scaled_LGBM": 0.00944,
+      "ByFam_Unscaled_LGBM": 0.29015
+    },
+    "PET SUPPLIES": {
+      "Neural_Hurdle": 0.04106,
+      "Neural_HurdleMatched": 0.33082,
+      "Neural_Factor": 0.15775,
+      "Neural_Graph": 0.14436,
+      "ByFam_Scaled_LGBM": 0.05551,
+      "ByFam_Unscaled_LGBM": 0.2705
+    },
+    "PLAYERS AND ELECTRONICS": {
+      "Neural_Hurdle": 0.02676,
+      "Neural_HurdleMatched": 0.51237,
+      "Neural_Factor": 0.24384,
+      "Neural_Graph": 0.00521,
+      "ByFam_Scaled_LGBM": 0.05223,
+      "ByFam_Unscaled_LGBM": 0.15959
+    },
+    "POULTRY": {
+      "Neural_Hurdle": 0.09833,
+      "Neural_HurdleMatched": 0.16076,
+      "Neural_Factor": 0.31437,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.10298,
+      "ByFam_Unscaled_LGBM": 0.32357
+    },
+    "PREPARED FOODS": {
+      "Neural_Hurdle": 0.07608,
+      "Neural_HurdleMatched": 0.18764,
+      "Neural_Factor": 0.31715,
+      "Neural_Graph": 0.17649,
+      "ByFam_Scaled_LGBM": 0.03417,
+      "ByFam_Unscaled_LGBM": 0.20848
+    },
+    "PRODUCE": {
+      "Neural_Hurdle": 0.13924,
+      "Neural_HurdleMatched": 0.09268,
+      "Neural_Factor": 0.2826,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.13167,
+      "ByFam_Unscaled_LGBM": 0.35381
+    },
+    "SCHOOL AND OFFICE SUPPLIES": {
+      "Neural_Hurdle": 0.29852,
+      "Neural_HurdleMatched": 0.16237,
+      "Neural_Factor": 0.0,
+      "Neural_Graph": 0.08442,
+      "ByFam_Scaled_LGBM": 0.0,
+      "ByFam_Unscaled_LGBM": 0.45469
+    },
+    "SEAFOOD": {
+      "Neural_Hurdle": 0.10422,
+      "Neural_HurdleMatched": 0.0841,
+      "Neural_Factor": 0.3617,
+      "Neural_Graph": 0.0,
+      "ByFam_Scaled_LGBM": 0.13161,
+      "ByFam_Unscaled_LGBM": 0.31837
+    }
+  },
+  "elapsed_minutes": 31.58
+}

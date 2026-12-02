@@ -1057,3 +1057,97 @@ def predict_neural_graph(
     with torch.inference_mode():
         pred = np.concatenate([model(*(torch.from_numpy(t[i : i + 32]) for t in raw))[0].numpy() for i in range(0, len(day), 32)])
     return np.expm1(pred.clip(0.0, 16.0)).reshape(hist.h, hist.nfam, hist.nstore).transpose(0, 2, 1).reshape(hist.h, -1)
+
+
+# =============================================================================
+# 5. Direct Multi-Scale Residual Panel Network
+# =============================================================================
+
+
+class _DirectPanelNet(nn.Module):
+    """Mạng Direct dự báo trực tiếp `log1p(sales)` dùng neo đa thang thời gian + ngữ cảnh liên ngành."""
+
+    def __init__(self, hist: _StoreHistory, nfeat: int, ncal: int):
+        super().__init__()
+        f, s = hist.nfam, hist.nstore
+        self.register_buffer("family_ids", torch.arange(f))
+        self.families = nn.Embedding(f, 16)
+        self.series = nn.Embedding(s * f, 8)
+        self.store = nn.Embedding(s, 12)
+        self.weekday = nn.Embedding(7, 6)
+        self.month = nn.Embedding(12, 4)
+        self.store_kind = nn.Embedding(int(hist.store_kind.max() + 1), 4)
+        self.context = nn.Sequential(nn.Linear(ncal + 12 + 6 + 4 + 4 + 4 * f, 96), nn.SiLU(), nn.Linear(96, 56))
+        self.local = nn.Sequential(nn.Linear(nfeat + 24, 96), nn.SiLU(), nn.Linear(96, 56))
+        self.block1 = nn.Sequential(nn.LayerNorm(56), nn.Linear(56, 96), nn.SiLU(), nn.Dropout(0.06), nn.Linear(96, 56))
+        self.block2 = nn.Sequential(nn.LayerNorm(56), nn.Linear(56, 96), nn.SiLU(), nn.Dropout(0.06), nn.Linear(96, 56))
+        self.anchor_gate = nn.Linear(56, 5)
+        self.head = nn.Linear(56, 1)
+        self.family_head = nn.Parameter(torch.zeros(f, 56))
+        self.linear = nn.Linear(nfeat, 1)
+        for mod in (self.anchor_gate, self.head, self.linear):
+            nn.init.zeros_(mod.weight)
+            nn.init.zeros_(mod.bias)
+
+    def forward(self, x, calendar, ids):
+        n, f = x.shape[:2]
+        sel = x[:, :, [0, 1, 10, 13]].flatten(1)
+        joint = self.context(
+            torch.cat(
+                (calendar, self.store(ids[:, 0]), self.weekday(ids[:, 1]), self.month(ids[:, 2]), self.store_kind(ids[:, 3]), sel),
+                dim=-1,
+            )
+        )
+        f_emb = self.families(self.family_ids).expand(n, -1, -1)
+        s_emb = self.series(f * ids[:, 0, None] + self.family_ids)
+        h = self.local(torch.cat((x, f_emb, s_emb), -1)) + joint[:, None, :]
+        h = h + self.block1(h)
+        h = h + self.block2(h)
+
+        # Neo đa thang thời gian: [mu_28, daily_7, daily_14, weekly_4, weekly_8]
+        mu = x[:, :, [0]]
+        anchors = torch.cat((mu, mu + x[:, :, [2, 3, 9, 10]]), dim=-1)
+        base = (self.anchor_gate(h).softmax(-1) * anchors).sum(-1)
+        delta = self.head(h).squeeze(-1) + torch.einsum("bfh,fh->bf", h, self.family_head) + self.linear(x).squeeze(-1)
+        return F.softplus(base + delta)
+
+
+def predict_neural_direct(
+    panel: NeuralPanelData,
+    data_dir: str | Path,
+    steps: int = 3600,
+    samples: int = 90000,
+    seed: int = 907,
+    threads: int = 4,
+) -> np.ndarray:
+    """Huấn luyện mạng Direct đa thang trên panel và trả về dự báo `sales` kích thước `(horizon, n_series)`."""
+    torch.manual_seed(seed)
+    torch.set_num_threads(threads)
+    rng = np.random.default_rng(seed)
+    hist = _StoreHistory(panel, Path(data_dir))
+    x, cal, ids, tgt, valid = hist.sampled_training(rng, samples)
+    batch_test = hist.test_features()
+    net = _DirectPanelNet(hist, x.shape[-1], cal.shape[-1])
+    opt = torch.optim.AdamW(net.parameters(), lr=0.0016, weight_decay=0.006)
+    sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps, eta_min=0.0001)
+
+    for _ in range(steps):
+        row = torch.randint(len(x), (80,))
+        pred = net(x[row], cal[row], ids[row])
+        yy = tgt[row]
+        vv = valid[row]
+        err = (pred - yy).square() + 0.08 * F.smooth_l1_loss(pred, yy, reduction="none", beta=0.5)
+        loss = (err * vv).sum() / vv.sum().clamp_min(1)
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        nn.utils.clip_grad_norm_(net.parameters(), 3.0)
+        opt.step()
+        sch.step()
+
+    net.eval()
+    preds = []
+    with torch.inference_mode():
+        for i in range(0, len(batch_test[0]), 96):
+            preds.append(net(*(v[i : i + 96] for v in batch_test)))
+    return torch.expm1(torch.cat(preds).clamp(0.0, 18.0)).numpy().reshape(panel.horizon, -1)
+

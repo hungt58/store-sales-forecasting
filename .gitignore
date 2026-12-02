@@ -1,9 +1,5 @@
 # Dữ liệu và kết quả lớn
 data/
-*.csv
-*.parquet
-*.zip
-!submissions/scores.md
 
 # Python / Jupyter
 __pycache__/
