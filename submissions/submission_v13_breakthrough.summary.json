@@ -1,0 +1,49 @@
+{
+  "winner": "v13 All 3 new (12)",
+  "branches": [
+    "Neural_Hurdle_MS3",
+    "Neural_HurdleMatched_MS3",
+    "Neural_Factor_MS3",
+    "Neural_Graph_MS2",
+    "ByFam_Unscaled_LGBM",
+    "ByFam_Scaled_XGB",
+    "ByFam_Scaled_LGBM_4Y",
+    "Global_Direct_LGBM",
+    "ByFam_Direct_LGBM",
+    "Neural_CrossFamilyHurdle_MS3",
+    "Neural_StoreDecomp_MS3",
+    "ByFam_Direct_Hurdle_LGBM"
+  ],
+  "val2_oos_rmsle": 0.38103,
+  "test_oos_rmsle": 0.37866,
+  "mean_oos_rmsle": 0.37984,
+  "global_weights_excl_school": {
+    "Neural_Hurdle_MS3": 0.10328,
+    "Neural_HurdleMatched_MS3": 0.10891,
+    "Neural_Factor_MS3": 0.13807,
+    "Neural_Graph_MS2": 0.0655,
+    "ByFam_Unscaled_LGBM": 0.06177,
+    "ByFam_Scaled_XGB": 0.07247,
+    "ByFam_Scaled_LGBM_4Y": 0.07193,
+    "Global_Direct_LGBM": 0.05687,
+    "ByFam_Direct_LGBM": 0.04135,
+    "Neural_CrossFamilyHurdle_MS3": 0.1086,
+    "Neural_StoreDecomp_MS3": 0.11589,
+    "ByFam_Direct_Hurdle_LGBM": 0.05536
+  },
+  "school_weights": {
+    "Neural_Hurdle_MS3": 0.10618,
+    "Neural_HurdleMatched_MS3": 0.0,
+    "Neural_Factor_MS3": 0.0,
+    "Neural_Graph_MS2": 0.03094,
+    "ByFam_Unscaled_LGBM": 0.24528,
+    "ByFam_Scaled_XGB": 0.0,
+    "ByFam_Scaled_LGBM_4Y": 0.0,
+    "Global_Direct_LGBM": 0.0,
+    "ByFam_Direct_LGBM": 0.0,
+    "Neural_CrossFamilyHurdle_MS3": 0.42399,
+    "Neural_StoreDecomp_MS3": 0.0,
+    "ByFam_Direct_Hurdle_LGBM": 0.19361
+  },
+  "elapsed_minutes": 39.84
+}
