@@ -1,0 +1,14 @@
+{
+ "mode": "validate",
+ "hoc_den": "2017-07-14",
+ "du_doan": [
+  "2017-07-15",
+  "2017-07-30"
+ ],
+ "rmsle": {
+  "tuyen_tinh": 0.3912,
+  "lightgbm": 0.3877,
+  "prophet": 0.4168,
+  "ghep_3_mo_hinh": 0.386
+ }
+}

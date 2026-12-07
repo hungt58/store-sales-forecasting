@@ -1,0 +1,20 @@
+{
+  "v9": {
+    "oos_val2": 0.38241,
+    "oos_test": 0.38035,
+    "mean": 0.38138
+  },
+  "v13_3seed": {
+    "oos_val2": 0.38171,
+    "oos_test": 0.38045,
+    "mean": 0.38108
+  },
+  "global_weights_kag": {
+    "Neural_Hurdle": 0.21534,
+    "Neural_HurdleMatched": 0.36576,
+    "Neural_Factor": 0.10799,
+    "Neural_Graph": 0.01392,
+    "ByFam_Scaled_LGBM": 0.01169,
+    "ByFam_Unscaled_LGBM": 0.2853
+  }
+}

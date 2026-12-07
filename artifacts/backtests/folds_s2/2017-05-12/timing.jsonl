@@ -1,0 +1,4 @@
+{"model": "schedule", "seconds": 0.1, "max_rss_mb": 565}
+{"model": "p_open", "seconds": 1.2, "max_rss_mb": 565}
+{"model": "hurdle", "seconds": 40.4, "max_rss_mb": 1335}
+{"model": "hurdle_matched", "seconds": 38.3, "max_rss_mb": 1712}

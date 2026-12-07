@@ -1,0 +1,82 @@
+[
+ {
+  "fold": "2016-08-17",
+  "store_days": 864,
+  "closed": 43,
+  "p_min": 3.846123490802711e-06,
+  "p_mean_when_closed": 0.002486748464973992,
+  "p_mean_when_open": 0.9999786279233451,
+  "n_p_below_0_9": 43,
+  "brier": 2.527046046836462e-06
+ },
+ {
+  "fold": "2017-04-26",
+  "store_days": 864,
+  "closed": 0,
+  "p_min": 0.9995408058166504,
+  "p_mean_when_closed": null,
+  "p_mean_when_open": 0.9999743124677075,
+  "n_p_below_0_9": 0,
+  "brier": 9.561861590578213e-10
+ },
+ {
+  "fold": "2017-05-12",
+  "store_days": 864,
+  "closed": 0,
+  "p_min": 0.9999394416809082,
+  "p_mean_when_closed": null,
+  "p_mean_when_open": 0.9999698025208933,
+  "n_p_below_0_9": 0,
+  "brier": 9.497680666628285e-10
+ },
+ {
+  "fold": "2017-05-28",
+  "store_days": 864,
+  "closed": 0,
+  "p_min": 0.9994615912437439,
+  "p_mean_when_closed": null,
+  "p_mean_when_open": 0.9999650161437414,
+  "n_p_below_0_9": 0,
+  "brier": 1.614897717607646e-09
+ },
+ {
+  "fold": "2017-06-13",
+  "store_days": 864,
+  "closed": 0,
+  "p_min": 0.999940037727356,
+  "p_mean_when_closed": null,
+  "p_mean_when_open": 0.9999646774872586,
+  "n_p_below_0_9": 0,
+  "brier": 1.2875736855312004e-09
+ },
+ {
+  "fold": "2017-06-29",
+  "store_days": 864,
+  "closed": 0,
+  "p_min": 0.9999586343765259,
+  "p_mean_when_closed": null,
+  "p_mean_when_open": 0.9999725643407416,
+  "n_p_below_0_9": 0,
+  "brier": 7.751328961407782e-10
+ },
+ {
+  "fold": "2017-07-15",
+  "store_days": 864,
+  "closed": 0,
+  "p_min": 0.9995392560958862,
+  "p_mean_when_closed": null,
+  "p_mean_when_open": 0.9999693268565116,
+  "n_p_below_0_9": 0,
+  "brier": 1.5707023048460865e-09
+ },
+ {
+  "fold": "2017-07-31",
+  "store_days": 864,
+  "closed": 0,
+  "p_min": 0.9995251893997192,
+  "p_mean_when_closed": null,
+  "p_mean_when_open": 0.9999674030890068,
+  "n_p_below_0_9": 0,
+  "brier": 1.7406734037700638e-09
+ }
+]

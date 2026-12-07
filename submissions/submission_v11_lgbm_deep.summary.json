@@ -1,0 +1,33 @@
+{
+  "winner": "greedy_from_v10",
+  "branches": [
+    "Neural_Hurdle",
+    "Neural_HurdleMatched",
+    "Neural_Factor",
+    "Neural_Graph",
+    "ByFam_Scaled_LGBM",
+    "ByFam_Unscaled_LGBM",
+    "ByFam_Scaled_XGB",
+    "ByFam_Scaled_LGBM_4Y",
+    "Global_Direct_LGBM",
+    "ByFam_Direct_LGBM"
+  ],
+  "val2_oos_rmsle": 0.38199,
+  "test_oos_rmsle": 0.37901,
+  "mean_oos_rmsle": 0.3805,
+  "meta_stacker_val2": 0.38307,
+  "meta_stacker_test": 0.38466,
+  "global_weights": {
+    "Neural_Hurdle": 0.19987,
+    "Neural_HurdleMatched": 0.26374,
+    "Neural_Factor": 0.11861,
+    "Neural_Graph": 0.03409,
+    "ByFam_Scaled_LGBM": 0.0,
+    "ByFam_Unscaled_LGBM": 0.23431,
+    "ByFam_Scaled_XGB": 0.02009,
+    "ByFam_Scaled_LGBM_4Y": 0.06028,
+    "Global_Direct_LGBM": 0.00187,
+    "ByFam_Direct_LGBM": 0.06713
+  },
+  "elapsed_minutes": 10.21
+}

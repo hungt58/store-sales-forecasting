@@ -1,0 +1,5 @@
+{"model": "schedule", "seconds": 2.7, "max_rss_mb": 560}
+{"model": "hurdle", "seconds": 56.6, "max_rss_mb": 1361}
+{"model": "hurdle_matched", "seconds": 51.5, "max_rss_mb": 1758}
+{"model": "factor", "seconds": 22.8, "max_rss_mb": 1758}
+{"model": "graph", "seconds": 112.4, "max_rss_mb": 1051}

@@ -1,0 +1,18 @@
+CHẠY HỘ 3 KỲ HUẤN LUYỆN MỚI (máy 16 luồng)
+
+1. Giải nén toàn bộ file .py này vào THƯ MỤC GỐC dự án (nơi có thư mục data/ chứa train.csv, test.csv,
+   stores.csv, oil.csv, holidays_events.csv, transactions.csv). Nếu đã có file train_v*.py cùng tên,
+   hãy ghi đè bằng bản này (đây là bản đang dùng để tạo các kỳ p16a…p17h2).
+
+2. Kích hoạt môi trường Python của dự án (cần numpy, pandas, lightgbm, xgboost, torch như khi train v18).
+
+3. Chạy lần lượt (mỗi kỳ khoảng 20–40 phút trên 16 luồng):
+   python run_extra_window.py --tag p17j --cutoff 2017-06-13 --threads 4 --workers 4
+   python run_extra_window.py --tag p17m --cutoff 2017-03-14 --threads 4 --workers 4
+   python run_extra_window.py --tag p15c --cutoff 2015-07-30 --threads 4 --workers 4
+
+   Nếu bị treo (CPU về 0% lâu), dừng lại và chạy với: --threads 16 --workers 1
+
+4. Kết quả nằm ở submissions/cache_p17j/, submissions/cache_p17m/, submissions/cache_p15c/
+   (mỗi thư mục ~18 MB: *_M22.npz, *_meta.csv, keys_*.csv, timing_*.jsonl).
+   Nén 3 thư mục đó thành một file zip và gửi lại trong cuộc trò chuyện.

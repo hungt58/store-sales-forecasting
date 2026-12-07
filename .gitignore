@@ -1,0 +1,16 @@
+# Dữ liệu và kết quả lớn
+data/
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# macOS / IDE
+.DS_Store
+.vscode/
+.idea/
+/_tam_cho_claude.zip
+/ket_hop_v23_v6b.zip

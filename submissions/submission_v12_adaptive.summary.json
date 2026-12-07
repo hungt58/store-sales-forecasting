@@ -1,0 +1,21 @@
+{
+  "v9 (6 nhánh)": {
+    "oos_val2": 0.38241,
+    "oos_test": 0.38035,
+    "mean": 0.38138
+  },
+  "v12 = v9 + AdaptiveCalendar": {
+    "oos_val2": 0.38174,
+    "oos_test": 0.3829,
+    "mean": 0.38232
+  },
+  "global_weights_kag": {
+    "Neural_Hurdle": 0.20744,
+    "Neural_HurdleMatched": 0.26579,
+    "Neural_Factor": 0.11158,
+    "Neural_Graph": 0.03451,
+    "ByFam_Scaled_LGBM": 0.05145,
+    "ByFam_Unscaled_LGBM": 0.27539,
+    "Neural_AdaptiveCalendar": 0.05384
+  }
+}

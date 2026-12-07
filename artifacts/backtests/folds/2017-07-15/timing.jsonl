@@ -1,0 +1,9 @@
+{"model": "schedule", "seconds": 2.0, "max_rss_mb": 564}
+{"model": "p_open", "seconds": 0.5, "max_rss_mb": 564}
+{"model": "hurdle", "seconds": 40.7, "max_rss_mb": 1364}
+{"model": "hurdle_matched", "seconds": 42.6, "max_rss_mb": 1740}
+{"model": "direct", "seconds": 38.4, "max_rss_mb": 2394}
+{"model": "store", "seconds": 26.7, "max_rss_mb": 2394}
+{"model": "factor", "seconds": 13.7, "max_rss_mb": 2394}
+{"model": "adaptive_calendar", "seconds": 28.5, "max_rss_mb": 2394}
+{"model": "graph", "seconds": 60.0, "max_rss_mb": 1046}
