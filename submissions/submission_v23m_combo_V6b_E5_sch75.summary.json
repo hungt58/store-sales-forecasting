@@ -1,0 +1,19 @@
+{
+  "name": "v23m_combo_V6b_E5_sch75",
+  "rows": 28512,
+  "mean_sales": 436.8666161409371,
+  "total_sales_pct_vs_v23m": 0.04357119582503177,
+  "zero_pct": 0.006523569023569023,
+  "rms_dlog_vs_v23m_all": 0.019143602464633164,
+  "rms_dlog_vs_v23m_non_sch": 0.019023401682829906,
+  "rms_dlog_vs_v23m_sch": 0.02265577266233774,
+  "rms_dlog_vs_v6b_all": 0.015357085832565625,
+  "bias_dlog_vs_v23m_all": 0.0006418770019839652,
+  "school_mean_sales": 57.04162571598476,
+  "school_max_sales": 624.4234925761056,
+  "priority": 1,
+  "recipe": "non-SCH: 55% (v23m + 0.6*adj_V6b_v23feat) + 45% V6b | SCH: 75% v23m + 25% V6b",
+  "base_thinh": "submission_v23m_break365_clean.csv (0.36596 LB)",
+  "base_main": "ref_V6b_0.36584.csv (0.36584 LB)",
+  "alpha": 0.6
+}

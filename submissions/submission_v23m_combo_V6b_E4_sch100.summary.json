@@ -1,0 +1,19 @@
+{
+  "name": "v23m_combo_V6b_E4_sch100",
+  "rows": 28512,
+  "mean_sales": 436.86512101126084,
+  "total_sales_pct_vs_v23m": 0.04322880730944778,
+  "zero_pct": 0.006523569023569023,
+  "rms_dlog_vs_v23m_all": 0.018732951013106246,
+  "rms_dlog_vs_v23m_non_sch": 0.019023401682829906,
+  "rms_dlog_vs_v23m_sch": 7.868250704146833e-18,
+  "rms_dlog_vs_v6b_all": 0.018566596805017398,
+  "bias_dlog_vs_v23m_all": 0.0008169700037071759,
+  "school_mean_sales": 56.992286436668934,
+  "school_max_sales": 583.9851963487097,
+  "priority": 2,
+  "recipe": "non-SCH: 55% (v23m + 0.6*adj_V6b_v23feat) + 45% V6b | SCH: 100% v23m",
+  "base_thinh": "submission_v23m_break365_clean.csv (0.36596 LB)",
+  "base_main": "ref_V6b_0.36584.csv (0.36584 LB)",
+  "alpha": 0.6
+}

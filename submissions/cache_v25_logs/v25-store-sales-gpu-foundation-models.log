@@ -1,0 +1,59 @@
+[{"stream_name":"stderr","time":10.350018908,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":10.350134297,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":11.977290492,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.977333091,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.97733948,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.977344244,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12.941033154,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.941071863,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.941077841,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.941082425,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":48.291715704,"data":"\u001b[33mWARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError(\"HTTPSConnection(host='pypi.org', port=443): Failed to resolve 'pypi.org' ([Errno -3] Temporary failure in name resolution)\")': /simple/chronos-forecasting/\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":80.773965094,"data":"\u001b[0m\u001b[33mWARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError(\"HTTPSConnection(host='pypi.org', port=443): Failed to resolve 'pypi.org' ([Errno -3] Temporary failure in name resolution)\")': /simple/chronos-forecasting/\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":113.778202,"data":"\u001b[0m\u001b[33mWARNING: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError(\"HTTPSConnection(host='pypi.org', port=443): Failed to resolve 'pypi.org' ([Errno -3] Temporary failure in name resolution)\")': /simple/chronos-forecasting/\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":147.795807411,"data":"\u001b[0m\u001b[33mWARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError(\"HTTPSConnection(host='pypi.org', port=443): Failed to resolve 'pypi.org' ([Errno -3] Temporary failure in name resolution)\")': /simple/chronos-forecasting/\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":183.841498324,"data":"\u001b[0m\u001b[33mWARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError(\"HTTPSConnection(host='pypi.org', port=443): Failed to resolve 'pypi.org' ([Errno -3] Temporary failure in name resolution)\")': /simple/chronos-forecasting/\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":215.862284101,"data":"\u001b[0m\u001b[31mERROR: Could not find a version that satisfies the requirement chronos-forecasting\u003e=2.0 (from versions: none)\u001b[0m\u001b[31m\r\n"}
+,{"stream_name":"stdout","time":215.862334211,"data":"\u001b[0m\u001b[31mERROR: No matching distribution found for chronos-forecasting\u003e=2.0\u001b[0m\u001b[31m\r\n"}
+,{"stream_name":"stdout","time":216.044168654,"data":"\u001b[0m  chronos-forecasting: ERR No package metadata was found for chronos-forecasting\n"}
+,{"stream_name":"stdout","time":216.044202724,"data":"  tabpfn: ERR No package metadata was found for tabpfn\n"}
+,{"stream_name":"stdout","time":216.044208119,"data":"  torch: 2.11.0+cpu\n"}
+,{"stream_name":"stdout","time":222.150660914,"data":"PyTorch: 2.11.0+cpu | CUDA: False\n"}
+,{"stream_name":"stdout","time":222.150701092,"data":"DATA_DIR: /kaggle/input/competitions/store-sales-time-series-forecasting | OUT_DIR: /kaggle/working/cache_v25\n"}
+,{"stream_name":"stdout","time":227.973185794,"data":"  [val1] train=2,915,352 rows | future=28,512 rows (2017-06-29..2017-07-14)\n"}
+,{"stream_name":"stdout","time":227.973230451,"data":"  [val2] train=2,943,864 rows | future=28,512 rows (2017-07-15..2017-07-30)\n"}
+,{"stream_name":"stdout","time":227.973236871,"data":"  [test] train=2,972,376 rows | future=28,512 rows (2017-07-31..2017-08-15)\n"}
+,{"stream_name":"stdout","time":227.973241295,"data":"  [kag ] train=3,000,888 rows | future=28,512 rows (2017-08-16..2017-08-31)\n"}
+,{"stream_name":"stdout","time":228.008498793,"data":"Data \u0026 promo-repair helper ready!\n"}
+,{"stream_name":"stderr","time":229.2907419,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":229.291578786,"data":"  File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":229.29159998,"data":"    import sys;import papermill as pm;pm.execute_notebook(\"__notebook__.ipynb\",\"__notebook__.ipynb\",progress_bar=False,log_output=True,stdout_file=sys.stdout,stderr_file=sys.stderr,allow_errors=False,timeout=43200)\n"}
+,{"stream_name":"stderr","time":229.291605474,"data":"                                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":229.291608801,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 131, in execute_notebook\n"}
+,{"stream_name":"stderr","time":229.291611792,"data":"    raise_for_execution_errors(nb, output_path)\n"}
+,{"stream_name":"stderr","time":229.291617401,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":229.291620053,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 251, in raise_for_execution_errors\n"}
+,{"stream_name":"stderr","time":229.291622933,"data":"    raise error\n"}
+,{"stream_name":"stderr","time":229.291625442,"data":"papermill.exceptions.PapermillExecutionError: \n"}
+,{"stream_name":"stderr","time":229.291627907,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":229.291630825,"data":"Exception encountered at \"In [5]\":\n"}
+,{"stream_name":"stderr","time":229.291633692,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":229.291636463,"data":"ModuleNotFoundError                       Traceback (most recent call last)\n"}
+,{"stream_name":"stderr","time":229.291639262,"data":"/tmp/ipykernel_16/3025218066.py in \u003ccell line: 0\u003e()\n"}
+,{"stream_name":"stderr","time":229.291642091,"data":"      1 import inspect\n"}
+,{"stream_name":"stderr","time":229.291644582,"data":"      2 import traceback\n"}
+,{"stream_name":"stderr","time":229.291648237,"data":"----\u003e 3 from chronos import Chronos2Pipeline\n"}
+,{"stream_name":"stderr","time":229.291650823,"data":"      4 \n"}
+,{"stream_name":"stderr","time":229.291672765,"data":"      5 chronos_pipe = Chronos2Pipeline.from_pretrained(\"amazon/chronos-2\", device_map=\"cuda\")\n"}
+,{"stream_name":"stderr","time":229.291675964,"data":"\n"}
+,{"stream_name":"stderr","time":229.291678798,"data":"ModuleNotFoundError: No module named 'chronos'\n"}
+,{"stream_name":"stderr","time":229.291682224,"data":"\n"}
+,{"stream_name":"stderr","time":232.365805938,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":232.36584626,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":232.58162706,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":232.581656967,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":233.610690347,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":233.709648398,"data":"[NbConvertApp] Writing 48256 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":237.078199552,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":237.910609529,"data":"[NbConvertApp] Writing 462179 bytes to __results__.html\n"}
+]
