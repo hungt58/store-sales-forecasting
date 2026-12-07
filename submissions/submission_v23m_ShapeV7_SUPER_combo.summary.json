@@ -1,0 +1,26 @@
+{
+  "name": "v23m_ShapeV7_SUPER_combo",
+  "rows": 28512,
+  "mean_sales": 436.9406573940275,
+  "total_sales_pct_vs_v23m": 0.06052683194210928,
+  "zero_pct": 0.00855780022446689,
+  "rms_dlog_vs_036549_all": 0.00863703412323091,
+  "rms_dlog_vs_036549_non_sch": 0.008721771997699525,
+  "rms_dlog_vs_036549_sch": 0.0052467143773833585,
+  "rms_dlog_vs_v23m_all": 0.018767487427353898,
+  "school_mean_sales": 57.14191922299623,
+  "school_max_sales": 665.3007403953247,
+  "priority": 1,
+  "recipe": "non-SCH: 85% (v23m + 0.65*V7_SUPER_v23) + 15% (v18 + 0.65*V7_SUPER_pb) | SCH: 50% v23m + 35% (v18 + 0.65*V7_SUPER_pb) + 15% V6b",
+  "v7_super_weights": {
+    "V7_LGBM": 0.45,
+    "V7_XGB": 0.25,
+    "V7_CatB": 0.15,
+    "V6_repro": 0.15
+  },
+  "alpha": 0.65,
+  "cv7_delta": -0.000589,
+  "ks4_delta": -0.000654,
+  "p16b_delta": -0.00019,
+  "holdout_test_delta": -0.00139
+}

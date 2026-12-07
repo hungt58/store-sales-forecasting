@@ -1,0 +1,33 @@
+{
+  "name": "v25a_combo_V6b_c2level_zb18",
+  "rows": 28512,
+  "mean_sales": 436.05434324140185,
+  "total_sales_pct_vs_036549": -0.17867281686073655,
+  "zero_pct": 0.006558641975308642,
+  "rms_dlog_vs_036549_all": 0.012695304022341048,
+  "rms_dlog_vs_036549_non_sch": 0.012892142179503508,
+  "max_dlog_vs_036549_sch": 5.551115123125783e-17,
+  "bias_dlog_vs_036549_non_sch": -0.00012497022606329516,
+  "corr_delta_with_V6b_shape_adj": -1.472259582384215e-05,
+  "glitch_0816_dlog_vs_036549": -9.847244640425247e-05,
+  "glitch_0817_dlog_vs_036549": -0.0027710559613353973,
+  "school_mean_sales": 57.13448027980266,
+  "school_max_sales": 667.6571686045306,
+  "priority": 1,
+  "mode": "level_zb",
+  "weight": 0.18,
+  "base_submission": "submission_v23m_combo_V6b_opt_ns85_sch50.csv",
+  "chronos_pillars": [
+    "V25_Chronos2_Cov_Full",
+    "V25_Chronos2_StoreCross_Full"
+  ],
+  "recipe": "0.36549 (v23m+V6b) + 0.18 * zero-bias per-series 16d level delta from Chronos-2 (Cov_Full+StoreCross, 32f active only; V6b shape & SCHOOL 100% preserved)",
+  "oos_val1": 0.361191,
+  "oos_val2": 0.377692,
+  "oos_test": 0.373583,
+  "oos_mean23": 0.375638,
+  "delta_val1_vs_036549": -0.000215,
+  "delta_val2_vs_036549": -0.000682,
+  "delta_test_vs_036549": -0.000215,
+  "delta_mean23_vs_036549": -0.000449
+}

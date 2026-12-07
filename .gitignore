@@ -1,5 +1,7 @@
 # Dữ liệu và kết quả lớn
 data/
+**/pp/frames.pkl
+**/pp/ml/frames_ml.pkl
 
 # Python / Jupyter
 __pycache__/

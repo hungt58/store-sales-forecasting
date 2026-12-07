@@ -1,0 +1,33 @@
+{
+  "name": "v25c_combo_V6b_c2full_raw08",
+  "rows": 28512,
+  "mean_sales": 438.02249049654205,
+  "total_sales_pct_vs_036549": 0.27187440080838066,
+  "zero_pct": 0.006523569023569023,
+  "rms_dlog_vs_036549_all": 0.009209100051680666,
+  "rms_dlog_vs_036549_non_sch": 0.009351885311498592,
+  "max_dlog_vs_036549_sch": 5.551115123125783e-17,
+  "bias_dlog_vs_036549_non_sch": 0.0030229253439913676,
+  "corr_delta_with_V6b_shape_adj": -0.1014178815896838,
+  "glitch_0816_dlog_vs_036549": 0.0032818436816582706,
+  "glitch_0817_dlog_vs_036549": 0.003543693675678065,
+  "school_mean_sales": 57.13448027980266,
+  "school_max_sales": 667.6571686045306,
+  "priority": 3,
+  "mode": "full_raw_gated",
+  "weight": 0.08,
+  "base_submission": "submission_v23m_combo_V6b_opt_ns85_sch50.csv",
+  "chronos_pillars": [
+    "V25_Chronos2_Cov_Full",
+    "V25_Chronos2_StoreCross_Full"
+  ],
+  "recipe": "0.36549 (v23m+V6b) + 0.08 * active-gated full Chronos-2 (Cov_Full+StoreCross, 32f only; SCHOOL 100% preserved)",
+  "oos_val1": 0.361025,
+  "oos_val2": 0.377836,
+  "oos_test": 0.373677,
+  "oos_mean23": 0.375757,
+  "delta_val1_vs_036549": -0.000381,
+  "delta_val2_vs_036549": -0.000538,
+  "delta_test_vs_036549": -0.000122,
+  "delta_mean23_vs_036549": -0.00033
+}
