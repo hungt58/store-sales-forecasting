@@ -1,0 +1,19 @@
+{
+  "rows": 28512,
+  "mean_sales": 436.70811379365307,
+  "zero_pct": 0.003507295173961841,
+  "rmsd_log_vs_v19d": 0.014929156903275658,
+  "bias_log_vs_v19d": -0.0007317110307266459,
+  "rmsd_log_vs_v18": 0.027934290933784366,
+  "bias_log_vs_v18": -0.0003563521593453319,
+  "school_mean_sales": 54.647132122467035,
+  "school_max_sales": 589.7759474731831,
+  "school_delta_log_vs_v19d": -0.0038930049161859403,
+  "glitch_0817_mean_sales": 412.895285216848,
+  "glitch_0817_delta_vs_v18": 0.03283516385829442,
+  "variant": "v22m_champ_final",
+  "config": "M6_74v21_18bf3_06sd_02tx_p",
+  "val2": 0.378565,
+  "test": 0.374122,
+  "mean": 0.376344
+}

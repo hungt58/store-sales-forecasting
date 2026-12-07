@@ -1,0 +1,19 @@
+{
+  "rows": 28512,
+  "mean_sales": 436.63398924094986,
+  "zero_pct": 0.003507295173961841,
+  "rmsd_log_vs_v19d": 0.011891049520044336,
+  "bias_log_vs_v19d": -0.0008174534844908861,
+  "rmsd_log_vs_v18": 0.025962945737137717,
+  "bias_log_vs_v18": -0.0004420946131095721,
+  "school_mean_sales": 54.289796832592536,
+  "school_max_sales": 587.4200025551377,
+  "school_delta_log_vs_v19d": -0.003473062552666558,
+  "glitch_0817_mean_sales": 411.5277753774997,
+  "glitch_0817_delta_vs_v18": 0.02992163560559322,
+  "variant": "v22g_surg_bf3g22_gentsch",
+  "config": "S6_80v21_15bf3_05g22_gentsch_a08",
+  "val2": 0.378565,
+  "test": 0.37432,
+  "mean": 0.376442
+}
