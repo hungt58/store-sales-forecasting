@@ -269,18 +269,17 @@ class GatedResBlock(nn.Module):
 
 
 class ShapeTabResNet(nn.Module):
-    def __init__(self, n_cont: int, d: int = 192):
+    def __init__(self, n_cont: int, d: int = 96):
         super().__init__()
-        self.s_emb = nn.Embedding(54, 16)
-        self.f_emb = nn.Embedding(33, 16)
+        self.s_emb = nn.Embedding(54, 12)
+        self.f_emb = nn.Embedding(33, 12)
         self.t_emb = nn.Embedding(5, 4)
-        self.c_emb = nn.Embedding(17, 8)
-        self.h_emb = nn.Embedding(16, 8)
-        self.d_emb = nn.Embedding(7, 8)
-        self.in_proj = nn.Linear(n_cont + 60, d)
+        self.c_emb = nn.Embedding(17, 6)
+        self.h_emb = nn.Embedding(16, 6)
+        self.d_emb = nn.Embedding(7, 6)
+        self.in_proj = nn.Linear(n_cont + 46, d)
         self.b1 = GatedResBlock(d, 0.10)
         self.b2 = GatedResBlock(d, 0.10)
-        self.b3 = GatedResBlock(d, 0.10)
         self.head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, 1))
         self.skip = nn.Linear(n_cont, 1)
 
@@ -295,7 +294,7 @@ class ShapeTabResNet(nn.Module):
             self.d_emb(x_cat[:, 5]),
         ], dim=-1)
         h = self.in_proj(torch.cat([x_cont, embs], dim=-1))
-        h = self.b3(self.b2(self.b1(h)))
+        h = self.b2(self.b1(h))
         return (self.head(h) + self.skip(x_cont)).squeeze(-1)
 
 
@@ -304,9 +303,9 @@ def train_predict_tabresnet(
     y_tr: np.ndarray,
     w_tr: np.ndarray,
     X_ev_flat: np.ndarray,
-    seeds: tuple[int, ...] = (801, 802),
-    n_steps: int = 1800,
-    batch_size: int = 16384,
+    seeds: tuple[int, ...] = (801,),
+    n_steps: int = 1600,
+    batch_size: int = 4096,
 ) -> np.ndarray:
     xc_tr = X_tr[:, NN_CONT_IDX]
     xc_ev = X_ev_flat[:, NN_CONT_IDX]
@@ -346,9 +345,9 @@ def train_predict_tabresnet(
     for seed in seeds:
         torch.manual_seed(seed)
         rng = np.random.default_rng(seed)
-        model = ShapeTabResNet(n_cont=len(NN_CONT_IDX), d=192)
+        model = ShapeTabResNet(n_cont=len(NN_CONT_IDX), d=96)
         opt = torch.optim.AdamW(model.parameters(), lr=2.5e-3, weight_decay=2e-4)
-        sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=4.0e-3, total_steps=n_steps)
+        sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=4.5e-3, total_steps=n_steps)
         model.train()
         for _ in range(n_steps):
             idx = rng.integers(0, N, size=batch_size)
@@ -384,15 +383,15 @@ def main():
         print("[SKIP] All Shape-V8 standalone models already cached!", flush=True)
         return
 
-    # Dense step=5D clean cutoffs (~235 cutoffs, gcd(5,7)=1 -> ~1.5 GB float32 bank)
+    # Dense step=6D clean cutoffs (~198 cutoffs, gcd(6,7)=1 -> ~1.3 GB float32 bank)
     t_b = time.perf_counter()
     dates, D = P["dates"], P["D"]
     c_max = D[pd.Timestamp("2017-08-15")] - 16
-    raw_cs = [D[d] for d in pd.date_range("2014-01-08", dates[c_max], freq="5D")]
+    raw_cs = [D[d] for d in pd.date_range("2014-01-08", dates[c_max], freq="6D")]
     clean_cs = [k for k in raw_cs if is_clean_cutoff(dates, k)]
     n_cut = len(clean_cs)
     nF_in = len(FEAT_NAMES)
-    print(f"[BANK-V8] Building {n_cut} clean step=5D cutoffs (excluded {len(raw_cs)-n_cut} EQ/NY windows, {nF_in} feats)...", flush=True)
+    print(f"[BANK-V8] Building {n_cut} clean step=6D cutoffs (excluded {len(raw_cs)-n_cut} EQ/NY windows, {nF_in} feats)...", flush=True)
 
     X_bank = np.empty((n_cut, 16, P["nS"], P["nF"], nF_in), dtype=np.float32)
     y_bank = np.empty((n_cut, 16, P["nS"], P["nF"]), dtype=np.float32)
@@ -429,27 +428,25 @@ def main():
             msg = f" | RMSE={np.sqrt(np.mean((yc[m]-s[m])**2)):.5f} (vs v7_lgb={np.sqrt(np.mean((yc[m]-s7[m])**2)):.5f}, s2={np.sqrt(np.mean((yc[m]-s2[m])**2)):.5f})"
         print(f"  [{tag:6s}] {w:5s} n={n_rows:,} ({dt:.1f}s){msg}", flush=True)
 
-    # 1. Pillar A: ShapeV8-LGBM (recency HL=450d, 57 feats, 2 seeds, 16 threads)
+    # 1. Pillar A: ShapeV8-LGBM (recency HL=450d, 57 feats, 16 threads)
     if models_needed["v8_lgb"]:
-        print("\n=== V8 Pillar A: ShapeV8-LGBM (step=5D, HL=450d, 57 feats, 2 seeds) ===", flush=True)
+        print("\n=== V8 Pillar A: ShapeV8-LGBM (step=6D, HL=450d, 57 feats) ===", flush=True)
         for w in models_needed["v8_lgb"]:
             tw = time.perf_counter()
             c_win, X_tr, y_tr, w_tr = slice_checkpoint(w, half_life=450.0)
             X_ev_flat = X_evals[w].reshape(-1, nF_in)
-            pred = np.zeros(len(X_ev_flat), dtype=np.float64)
-            for seed in (811, 812):
-                prm = dict(
-                    objective="l2", learning_rate=0.055, num_leaves=159, min_data_in_leaf=500,
-                    feature_fraction=0.60, bagging_fraction=0.75, bagging_freq=5, lambda_l2=20.0,
-                    verbose=-1, num_threads=N_THREADS, seed=seed, max_bin=127,
-                )
-                ds = lgb.Dataset(X_tr, y_tr, weight=w_tr, feature_name=FEAT_NAMES, categorical_feature=CAT_COLS, free_raw_data=True)
-                mdl = lgb.train(prm, ds, num_boost_round=600)
-                pred += mdl.predict(X_ev_flat) / 2.0
-                if w == "kag" and seed == 811:
-                    imp = pd.Series(mdl.feature_importance("gain"), index=FEAT_NAMES).sort_values(ascending=False)
-                    print("  [V8-LGBM Top 15 gain]:", (imp / imp.sum()).round(3).head(15).to_dict(), flush=True)
-                del ds, mdl
+            prm = dict(
+                objective="l2", learning_rate=0.055, num_leaves=159, min_data_in_leaf=500,
+                feature_fraction=0.60, bagging_fraction=0.75, bagging_freq=5, lambda_l2=20.0,
+                verbose=-1, num_threads=N_THREADS, seed=811, max_bin=127,
+            )
+            ds = lgb.Dataset(X_tr, y_tr, weight=w_tr, feature_name=FEAT_NAMES, categorical_feature=CAT_COLS, free_raw_data=True)
+            mdl = lgb.train(prm, ds, num_boost_round=600)
+            pred = mdl.predict(X_ev_flat)
+            if w == "kag":
+                imp = pd.Series(mdl.feature_importance("gain"), index=FEAT_NAMES).sort_values(ascending=False)
+                print("  [V8-LGBM Top 15 gain]:", (imp / imp.sum()).round(3).head(15).to_dict(), flush=True)
+            del ds, mdl
             f_win = fr[w][0].reset_index(drop=True)
             s = align_and_center(pred.reshape(16, P["nS"], P["nF"]), P, c_win, f_win)
             np.save(OUT_DIR / f"shape_v8_lgb_{w}.npy", s)
@@ -459,7 +456,7 @@ def main():
 
     # 2. Pillar B: ShapeV8-XGB (recency HL=450d, hist depth=8, 16 threads)
     if models_needed["v8_xgb"]:
-        print("\n=== V8 Pillar B: ShapeV8-XGB (step=5D, HL=450d, depth=8, 57 feats) ===", flush=True)
+        print("\n=== V8 Pillar B: ShapeV8-XGB (step=6D, HL=450d, depth=8, 57 feats) ===", flush=True)
         ftypes = ["c" if c_ in CAT_COLS else "q" for c_ in FEAT_NAMES]
         for w in models_needed["v8_xgb"]:
             tw = time.perf_counter()
@@ -472,7 +469,7 @@ def main():
                 min_child_weight=600, subsample=0.75, colsample_bytree=0.60, reg_lambda=25.0,
                 max_bin=128, max_cat_to_onehot=8, nthread=N_THREADS, seed=821,
             )
-            bst = xgb.train(prm, dtr, num_boost_round=500)
+            bst = xgb.train(prm, dtr, num_boost_round=480)
             pred = bst.predict(dev)
             f_win = fr[w][0].reset_index(drop=True)
             s = align_and_center(pred.reshape(16, P["nS"], P["nF"]), P, c_win, f_win)
@@ -494,8 +491,8 @@ def main():
                 df_tr[c_] = df_tr[c_].astype(np.int32)
                 df_ev[c_] = df_ev[c_].astype(np.int32)
             cb = CatBoostRegressor(
-                iterations=900, learning_rate=0.08, depth=7, l2_leaf_reg=25.0,
-                random_strength=1.0, rsm=0.65, border_count=128, loss_function="RMSE",
+                iterations=700, learning_rate=0.09, depth=7, l2_leaf_reg=25.0,
+                random_strength=1.0, rsm=0.60, border_count=128, loss_function="RMSE",
                 random_seed=831, verbose=0, thread_count=N_THREADS,
             )
             cb.fit(df_tr, y_tr, sample_weight=w_tr, cat_features=CAT_COLS)
@@ -507,14 +504,14 @@ def main():
             del X_tr, y_tr, w_tr, df_tr, df_ev, cb
             gc.collect()
 
-    # 4. Pillar D: ShapeV8-TabResNet (PyTorch SwiGLU Gated ResNet, 2 seeds, ~1800 steps!)
+    # 4. Pillar D: ShapeV8-TabResNet (Fast PyTorch SwiGLU ResNet d=96, 1600 steps, bs=4096)
     if models_needed["v8_nn"]:
-        print("\n=== V8 Pillar D: ShapeV8-TabResNet (PyTorch SwiGLU ResNet, HL=450d, 2 seeds) ===", flush=True)
+        print("\n=== V8 Pillar D: ShapeV8-TabResNet (PyTorch SwiGLU ResNet d=96, HL=450d) ===", flush=True)
         for w in models_needed["v8_nn"]:
             tw = time.perf_counter()
             c_win, X_tr, y_tr, w_tr = slice_checkpoint(w, half_life=450.0)
             X_ev_flat = X_evals[w].reshape(-1, nF_in)
-            pred = train_predict_tabresnet(X_tr, y_tr, w_tr, X_ev_flat, seeds=(801, 802), n_steps=1600, batch_size=16384)
+            pred = train_predict_tabresnet(X_tr, y_tr, w_tr, X_ev_flat, seeds=(801,), n_steps=1600, batch_size=4096)
             f_win = fr[w][0].reset_index(drop=True)
             s = align_and_center(pred.reshape(16, P["nS"], P["nF"]), P, c_win, f_win)
             np.save(OUT_DIR / f"shape_v8_nn_{w}.npy", s)

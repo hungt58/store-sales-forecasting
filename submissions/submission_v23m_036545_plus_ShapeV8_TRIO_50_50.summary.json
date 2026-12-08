@@ -1,0 +1,15 @@
+{
+  "name": "v23m_036545_plus_ShapeV8_TRIO_50_50",
+  "rows": 28512,
+  "mean_sales": 436.96335252804454,
+  "total_sales_pct_vs_v23m": 0.06572407561316052,
+  "zero_pct": 0.003367003367003367,
+  "rms_dlog_vs_036545_all": 0.004570789765513209,
+  "rms_dlog_vs_036545_non_sch": 0.0045748977367852574,
+  "rms_dlog_vs_036545_sch": 0.004437327122468864,
+  "rms_dlog_vs_v23m_all": 0.018623235780981285,
+  "school_mean_sales": 57.14386380591544,
+  "school_max_sales": 667.9557296170391,
+  "priority": 3,
+  "recipe": "50% LB-verified 0.36545 + 50% ShapeV8_TRIO_pure_combo"
+}

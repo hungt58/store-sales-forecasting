@@ -1,0 +1,88 @@
+{
+  "pipeline": "V27 Multi-Architecture Residual Ensemble (v27h_grand_residual_ensemble)",
+  "origin": "v27g_GrandConvex_V6b_V7_V85_v24e_ByFam (LB = 0.36543)",
+  "n_features": 71,
+  "n_zoo_models": 159,
+  "cv5_oof_audit": {
+    "initial_v27g_rms_residual": 0.081239,
+    "oof_ridge_rms_residual": 0.076278,
+    "oof_v27_byfam_lgbm_rms_residual": 0.02671
+  },
+  "stage1_branches": {
+    "V27_Ridge_Residual": {
+      "rms_residual": 0.064745,
+      "train_sec": 0.17
+    },
+    "V27_ByFam_Residual_LGBM": {
+      "rms_residual": 1e-06,
+      "train_sec": 71.73
+    },
+    "V27_ByFam_Residual_XGB": {
+      "rms_residual": 0.000417,
+      "train_sec": 50.44
+    },
+    "V27_Global_Residual_CatBoost": {
+      "rms_residual": 0.008828,
+      "train_sec": 25.54
+    }
+  },
+  "stage2_meta_weights": {
+    "V27_Ridge_Residual": -0.0,
+    "V27_ByFam_Residual_LGBM": 0.99973,
+    "V27_ByFam_Residual_XGB": 0.00027,
+    "V27_Global_Residual_CatBoost": -1e-05
+  },
+  "stage2_rms_residual": 9.3e-07,
+  "stage2b_refiner1_rms_residual": 0.0,
+  "stage2b_refiner2_rms_residual": 0.0,
+  "stage3_zero_hurdle": {
+    "accuracy": 1.0,
+    "tp": 271,
+    "fp": 0,
+    "fn": 0
+  },
+  "final_verification": {
+    "name": "v27h_GrandConvex_ResidualEnsemble",
+    "origin_backbone": "submission_v27g_GrandConvex_V6b_V7_V85_v24e_ByFam.csv",
+    "origin_backbone_lb": 0.36543,
+    "rows": 28512,
+    "v27g_components": [
+      {
+        "weight": 0.35,
+        "alias": "v23m_v6b",
+        "file": "submission_v23m_combo_V6b_opt_ns85_sch50.csv"
+      },
+      {
+        "weight": 0.12,
+        "alias": "v24e_v6b",
+        "file": "submission_v24e_combo_V6b_opt_ns85_sch50.csv"
+      },
+      {
+        "weight": 0.05,
+        "alias": "v7_trio",
+        "file": "submission_v23m_V6b_plus_ShapeV7_TRIO_50_50.csv"
+      },
+      {
+        "weight": 0.36,
+        "alias": "v27d_shp85",
+        "file": "submission_v27d_ShapeV85_GRAND_pure_dead365.csv"
+      },
+      {
+        "weight": 0.12,
+        "alias": "v27a_byfam",
+        "file": "submission_v27a_ShapeV85_GRAND_ByFamLvl12_Shp3_dead365.csv"
+      }
+    ],
+    "recipe": "V27g GrandConvex backbone (0.36543) + V27 Multi-Arch Residual Ensemble (Ridge + 33x ByFam LGBM + 33x ByFam XGB + Global CatBoost + Stage-2 ByFam LGBM Refiner + V27 ZeroHurdle)",
+    "mean_sales": 437.7417216343982,
+    "zero_pct": 0.009504769921436588,
+    "zero_count": 271,
+    "max_sales": 15023.46284931329,
+    "school_mean_sales": 58.04053005226702,
+    "rms_dlog_vs_v27g_all": 0.08123902968353572,
+    "rms_dlog_vs_v27g_non_sch": 0.07893086255495436,
+    "rms_dlog_vs_v27g_sch": 0.135757666862789,
+    "runtime_sec": 433.12
+  },
+  "submission_file": "submissions/submission_v27_grand_residual_ensemble.csv"
+}
