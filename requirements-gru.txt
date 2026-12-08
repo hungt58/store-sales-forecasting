@@ -1,0 +1,4 @@
+# Python 3.9-3.12 for Mac Intel; also usable on CPU/Linux.
+numpy>=1.24,<2
+pandas>=2,<3
+torch==2.2.2

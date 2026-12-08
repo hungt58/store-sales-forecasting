@@ -10,6 +10,9 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .venv/
+.venv-gru/
+outputs/
+models/
 venv/
 
 # macOS / IDE

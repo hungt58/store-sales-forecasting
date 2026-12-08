@@ -1,0 +1,135 @@
+{
+  "selected": "gated_both_refit",
+  "rmsle": 0.4019670745849858,
+  "two_model_rmsle": 0.40389126089835836,
+  "weights_retail": [
+    0.72,
+    0.18,
+    0.1
+  ],
+  "weights_school": [
+    0.8,
+    0.2,
+    0.0
+  ],
+  "validation": [
+    {
+      "start": "2017-07-15",
+      "end": "2017-07-30",
+      "n": 28512,
+      "scores": {
+        "two_models": {
+          "rmsle": 0.3919016559793179,
+          "school_rmsle": 0.5990424129493572,
+          "other_rmsle": 0.3836305249742972,
+          "days_better_than_two_models": 0
+        },
+        "original_three_all": {
+          "rmsle": 0.39062898274769886,
+          "school_rmsle": 0.602541408072517,
+          "other_rmsle": 0.38211773884663786,
+          "days_better_than_two_models": 16
+        },
+        "gated_original": {
+          "rmsle": 0.39046587308421266,
+          "school_rmsle": 0.5990424129493572,
+          "other_rmsle": 0.38211773884663786,
+          "days_better_than_two_models": 16
+        },
+        "gated_tcn_refit": {
+          "rmsle": 0.3905359129745283,
+          "school_rmsle": 0.5990424129493572,
+          "other_rmsle": 0.38219154495577407,
+          "days_better_than_two_models": 16
+        },
+        "gated_mlp_refit": {
+          "rmsle": 0.3904923134897785,
+          "school_rmsle": 0.5990424129493572,
+          "other_rmsle": 0.3821456011379037,
+          "days_better_than_two_models": 14
+        },
+        "gated_both_refit": {
+          "rmsle": 0.39057497055385504,
+          "school_rmsle": 0.5990424129493572,
+          "other_rmsle": 0.38223270231674594,
+          "days_better_than_two_models": 15
+        }
+      },
+      "tcn_training": {
+        "windows": 56334,
+        "updates": 148,
+        "epochs": 2
+      },
+      "mlp_training": {
+        "rows": 345598,
+        "updates": 255,
+        "epochs": 3
+      }
+    },
+    {
+      "start": "2017-07-31",
+      "end": "2017-08-15",
+      "n": 28512,
+      "scores": {
+        "two_models": {
+          "rmsle": 0.41553506867748236,
+          "school_rmsle": 0.877943825667279,
+          "other_rmsle": 0.3924006489665211,
+          "days_better_than_two_models": 0
+        },
+        "original_three_all": {
+          "rmsle": 0.41652929170523995,
+          "school_rmsle": 0.9195478439408223,
+          "other_rmsle": 0.3905053312977645,
+          "days_better_than_two_models": 4
+        },
+        "gated_original": {
+          "rmsle": 0.413800076223705,
+          "school_rmsle": 0.877943825667279,
+          "other_rmsle": 0.3905053312977645,
+          "days_better_than_two_models": 15
+        },
+        "gated_tcn_refit": {
+          "rmsle": 0.41363655739492744,
+          "school_rmsle": 0.877943825667279,
+          "other_rmsle": 0.39032663774311743,
+          "days_better_than_two_models": 16
+        },
+        "gated_mlp_refit": {
+          "rmsle": 0.4131931036611691,
+          "school_rmsle": 0.877943825667279,
+          "other_rmsle": 0.3898419747597513,
+          "days_better_than_two_models": 16
+        },
+        "gated_both_refit": {
+          "rmsle": 0.41304509496867087,
+          "school_rmsle": 0.877943825667279,
+          "other_rmsle": 0.38968019358571804,
+          "days_better_than_two_models": 16
+        }
+      },
+      "tcn_training": {
+        "windows": 56454,
+        "updates": 148,
+        "epochs": 2
+      },
+      "mlp_training": {
+        "rows": 346270,
+        "updates": 255,
+        "epochs": 3
+      }
+    }
+  ],
+  "submission_sha256": "9b8254cf4c75cf7687b2b4bc7aacf6cd4ba8d83eb194578c7c190449afcd5ff4",
+  "rows": 28512,
+  "final_tcn_refit": {
+    "windows": 56574,
+    "updates": 148,
+    "epochs": 2
+  },
+  "final_mlp_refit": {
+    "rows": 346957,
+    "updates": 255,
+    "epochs": 3
+  }
+}
